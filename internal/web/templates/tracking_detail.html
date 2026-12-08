@@ -1,0 +1,114 @@
+{{ define "content" }}
+{{ $app := .Detail.Application }}
+{{ $lt := .Detail.LetterType }}
+
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Layar 03 · Detail &amp; Timeline Pengajuan</div>
+    <div class="row-gap">
+      <h1>{{ $app.ApplicationNumber }}</h1>
+      <span class="status-badge {{ statusClass $app.Status }}"><span class="status-dot"></span>{{ $app.Status }}</span>
+    </div>
+    <p>{{ $lt.Name }} ({{ $lt.Code }}) · Diajukan {{ fmtDateTime $app.SubmittedAt }}</p>
+  </div>
+  <div class="row-gap">
+    {{ if eq $app.Status "Perlu Perbaikan" }}
+      <a class="btn btn-warning" href="/pengajuan/{{ $app.ID }}/edit">Perbaiki Pengajuan</a>
+    {{ end }}
+    <a class="btn btn-ghost" href="/riwayat">← Kembali ke Riwayat</a>
+  </div>
+</div>
+
+<div class="card mb-2">
+  <div class="kv-label">Progres Siklus Status (6 Tahap)</div>
+  <p class="muted text-xs mt-1">{{ statusDesc $app.Status }}</p>
+  <div class="stepper" aria-label="Tahapan status">
+    {{ range stepper $app.Status }}
+      <div class="step-node {{ .State }}">
+        <span>{{ .Sub }}</span>
+        <strong>{{ .Label }}</strong>
+      </div>
+    {{ end }}
+  </div>
+</div>
+
+{{ if eq $app.Status "Perlu Perbaikan" }}
+<div class="alert alert-warning row-between">
+  <div>
+    <strong>Catatan Perbaikan dari Perangkat Desa:</strong><br />
+    {{ $app.CorrectionNote }}
+  </div>
+  <a class="btn btn-primary btn-sm" href="/pengajuan/{{ $app.ID }}/edit">Perbaiki &amp; Kirim Ulang</a>
+</div>
+{{ else if eq $app.Status "Siap Diambil" }}
+<div class="alert alert-success">
+  <strong>Informasi Pengambilan Surat (FR-29):</strong><br />
+  Surat telah disahkan oleh Kepala Desa / pihak berwenang dan <strong>siap diambil</strong> di Loket Pelayanan Balai Desa Simpur, Kec. Belik pada jam kerja (Senin–Jumat, 08.00–14.00 WIB). Tunjukkan nomor pengajuan <strong class="mono">{{ $app.ApplicationNumber }}</strong>.
+</div>
+{{ else if eq $app.Status "Selesai" }}
+<div class="alert alert-neutral">
+  <strong>Pelayanan Selesai:</strong> Surat fisik telah diserahkan pada <strong>{{ fmtDateTimePtr $app.CompletedAt }}</strong>. Pengajuan ini bersifat arsip dan tidak dapat diedit (BR-11 / AC-18).
+</div>
+{{ end }}
+
+<div class="split-grid">
+  <div class="stack-md">
+    <div class="card">
+      <div class="form-section-title">Data Permohonan</div>
+      <div class="kv-grid">
+        {{ range $lt.FormFields }}
+          <div class="kv-item {{ if .FullWidth }}full{{ end }}">
+            <div class="kv-label">{{ .Label }}</div>
+            <div class="kv-val">{{ or (mapGet $app.FormData .Key) "—" }}</div>
+          </div>
+        {{ end }}
+        <div class="kv-item full">
+          <div class="kv-label">Keperluan Surat</div>
+          <div class="kv-val">{{ $app.Purpose }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="form-section-title">Dokumen Persyaratan Terlampir ({{ len .Detail.Attachments }})</div>
+      {{ if eq (len .Detail.Attachments) 0 }}
+        <p class="muted">Tidak ada dokumen terlampir.</p>
+      {{ else }}
+        <ul class="doc-list">
+          {{ range .Detail.Attachments }}
+            <li class="doc-row {{ if .Verified }}verified{{ end }}">
+              <div>
+                <div class="font-bold">{{ .RequirementName }}</div>
+                <div class="muted text-xs">{{ .FileName }} · {{ .FileType }} · {{ fmtSize .FileSize }} · Diunggah {{ fmtDate .UploadedAt }}</div>
+              </div>
+              <div class="row-gap">
+                <span class="tag {{ if .Verified }}tag-p0{{ else }}tag-p1{{ end }}">{{ if .Verified }}Lengkap{{ else }}Menunggu{{ end }}</span>
+                <a class="btn btn-outline btn-sm" href="/lampiran/{{ .ID }}">Unduh</a>
+              </div>
+            </li>
+          {{ end }}
+        </ul>
+      {{ end }}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="form-section-title">Riwayat Perubahan Status</div>
+    <div class="timeline">
+      {{ range .Detail.History }}
+        <div class="tl-item">
+          <div class="row-between">
+            <div class="row-gap">
+              {{ if .PreviousStatus }}<span class="muted text-xs">{{ .PreviousStatus }} →</span>{{ end }}
+              <span class="status-badge {{ statusClass .NewStatus }}"><span class="status-dot"></span>{{ .NewStatus }}</span>
+            </div>
+            <span class="muted text-xs">{{ fmtDateTime .CreatedAt }}</span>
+          </div>
+          <div class="muted text-xs mt-1">Oleh: {{ .ChangedByName }} ({{ roleLabel .ChangedByRole }})</div>
+          {{ if .Note }}<div class="mt-1 text-sm">{{ .Note }}</div>{{ end }}
+        </div>
+      {{ end }}
+    </div>
+  </div>
+</div>
+{{ end }}

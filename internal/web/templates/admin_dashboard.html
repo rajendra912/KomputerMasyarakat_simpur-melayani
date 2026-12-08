@@ -1,0 +1,145 @@
+{{ define "content" }}
+<div class="admin-layout">
+  <aside class="admin-sidebar" aria-label="Menu Perangkat Desa">
+    <div class="sidebar-title">Menu Perangkat Desa</div>
+    <div class="sidebar-nav">
+      <a class="sidebar-link active" href="/admin">
+        <span>Daftar Pengajuan</span>
+        <span class="tag tag-p0">{{ .Stats.Total }}</span>
+      </a>
+      <a class="sidebar-link" href="/admin/layanan"><span>Kelola Persyaratan</span></a>
+      <a class="sidebar-link" href="/"><span>Pratinjau Beranda</span></a>
+    </div>
+    {{ if .DemoMode }}
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-title">Alat Uji (DEMO_MODE)</div>
+    <form
+      method="post"
+      action="/admin/demo/reset"
+      data-confirm-title="Reset Data Simulasi?"
+      data-confirm="Semua pengajuan baru, file unggahan uji, dan ubahan persyaratan akan dikembalikan ke 6 data awal beserta berkas PDF contoh. Sesi Anda tetap aktif. Lanjutkan?"
+    >
+      <input type="hidden" name="_csrf" value="{{ .CSRFToken }}" />
+      <button type="submit" class="sidebar-link text-danger">Reset Data Awal</button>
+    </form>
+    {{ end }}
+  </aside>
+
+  <div class="min-w-0">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Layar 04 · Dasbor Perangkat Desa</div>
+        <h1>Pengelolaan Permohonan Surat</h1>
+        <p>Statistik dihitung dinamis dari database SQLite. Klik kartu status untuk memfilter tabel.</p>
+      </div>
+      <a class="btn btn-outline" href="/admin/export.csv?status={{ .Filter.Status | urlquery }}&jenis={{ .Filter.LetterTypeID | urlquery }}&q={{ .Filter.Query | urlquery }}">
+        Ekspor CSV ({{ len .Applications }})
+      </a>
+    </div>
+
+    <div class="stats-grid" role="group" aria-label="Ringkasan statistik status">
+      <a class="stat-card s-total {{ if eq .Filter.Status "ALL" }}active{{ end }}" href="/admin">
+        <div class="stat-label">Total</div>
+        <div class="stat-val">{{ .Stats.Total }}</div>
+      </a>
+      <a class="stat-card s-diajukan {{ if eq .Filter.Status "Diajukan" }}active{{ end }}" href="/admin?status=Diajukan">
+        <div class="stat-label">Diajukan</div>
+        <div class="stat-val">{{ .Stats.Diajukan }}</div>
+      </a>
+      <a class="stat-card s-perbaikan {{ if eq .Filter.Status "Perlu Perbaikan" }}active{{ end }}" href="/admin?status={{ "Perlu Perbaikan" | urlquery }}">
+        <div class="stat-label">Perlu Perbaikan</div>
+        <div class="stat-val">{{ .Stats.PerluPerbaikan }}</div>
+      </a>
+      <a class="stat-card s-terverifikasi {{ if eq .Filter.Status "Terverifikasi" }}active{{ end }}" href="/admin?status=Terverifikasi">
+        <div class="stat-label">Terverifikasi</div>
+        <div class="stat-val">{{ .Stats.Terverifikasi }}</div>
+      </a>
+      <a class="stat-card s-diproses {{ if eq .Filter.Status "Diproses" }}active{{ end }}" href="/admin?status=Diproses">
+        <div class="stat-label">Diproses</div>
+        <div class="stat-val">{{ .Stats.Diproses }}</div>
+      </a>
+      <a class="stat-card s-siap {{ if eq .Filter.Status "Siap Diambil" }}active{{ end }}" href="/admin?status={{ "Siap Diambil" | urlquery }}">
+        <div class="stat-label">Siap Diambil</div>
+        <div class="stat-val">{{ .Stats.SiapDiambil }}</div>
+      </a>
+      <a class="stat-card s-selesai {{ if eq .Filter.Status "Selesai" }}active{{ end }}" href="/admin?status=Selesai">
+        <div class="stat-label">Selesai</div>
+        <div class="stat-val">{{ .Stats.Selesai }}</div>
+      </a>
+    </div>
+
+    <form method="get" action="/admin" class="toolbar">
+      <label for="adminSearch" class="sr-only">Cari pengajuan</label>
+      <input type="search" id="adminSearch" name="q" value="{{ .Filter.Query }}" placeholder="Cari nomor pengajuan atau nama pemohon..." />
+      <select name="jenis" aria-label="Filter jenis surat">
+        <option value="ALL">Semua Jenis Surat</option>
+        {{ range .LetterTypes }}
+          <option value="{{ .ID }}" {{ if eq $.Filter.LetterTypeID .ID }}selected{{ end }}>{{ .Code }} — {{ .Name }}</option>
+        {{ end }}
+      </select>
+      <select name="status" aria-label="Filter status">
+        <option value="ALL">Semua Status</option>
+        {{ range allStatuses }}
+          <option value="{{ . }}" {{ if eq $.Filter.Status . }}selected{{ end }}>{{ . }} ({{ $.Stats.CountByStatus . }})</option>
+        {{ end }}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Terapkan</button>
+      {{ if or (ne .Filter.Query "") (ne .Filter.Status "ALL") (ne .Filter.LetterTypeID "ALL") }}
+        <a class="btn btn-ghost btn-sm" href="/admin">Reset</a>
+      {{ end }}
+    </form>
+
+    {{ if eq .Stats.Total 0 }}
+      <div class="empty-state">
+        <h3>Belum Terdapat Pengajuan Surat</h3>
+        <p>Database permohonan saat ini kosong.</p>
+      </div>
+    {{ else if eq (len .Applications) 0 }}
+      <div class="empty-state">
+        <h3>Tidak Ada Permohonan yang Cocok</h3>
+        <p>Ubah kata kunci pencarian atau filter status/jenis surat.</p>
+        <a class="btn btn-outline" href="/admin">Reset Filter</a>
+      </div>
+    {{ else }}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nomor Pengajuan</th>
+              <th>Nama Pemohon</th>
+              <th>Jenis Surat</th>
+              <th>Tanggal</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{ range .Applications }}
+            <tr>
+              <td><span class="app-num">{{ .ApplicationNumber }}</span></td>
+              <td>
+                <div class="font-bold">{{ .ApplicantName }}</div>
+                <div class="muted text-xs">{{ .OwnerEmail }}</div>
+              </td>
+              <td>
+                <div class="font-bold">{{ .LetterCode }}</div>
+                <div class="muted text-xs">{{ .LetterName }}</div>
+              </td>
+              <td class="text-xs muted nowrap">
+                {{ fmtDate .SubmittedAt }}<br />
+                Upd: {{ fmtDate .UpdatedAt }}
+              </td>
+              <td><span class="status-badge {{ statusClass .Status }}"><span class="status-dot"></span>{{ .Status }}</span></td>
+              <td><a class="btn btn-primary btn-sm" href="/admin/pengajuan/{{ .ID }}">Lihat Detail</a></td>
+            </tr>
+            {{ end }}
+          </tbody>
+        </table>
+      </div>
+      <div class="muted text-xs mt-1">
+        Menampilkan <strong>{{ len .Applications }}</strong> dari <strong>{{ .Stats.Total }}</strong> pengajuan.
+      </div>
+    {{ end }}
+  </div>
+</div>
+{{ end }}

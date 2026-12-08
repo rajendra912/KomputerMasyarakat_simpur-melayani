@@ -1,0 +1,17 @@
+# Data runtime lokal (database SQLite & file unggahan privat)
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Environment lokal
+.env
+
+# Binary hasil build
+simpur-melayani
+simpur-melayani.exe
+bin/
+
+# File uji / coverage
+coverage.out
+*.test

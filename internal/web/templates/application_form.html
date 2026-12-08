@@ -1,0 +1,168 @@
+{{ define "content" }}
+<div class="page-head">
+  <div>
+    {{ if .IsEdit }}
+      <div class="eyebrow">Layar 02 · Perbaikan Permohonan (BR-07)</div>
+      <h1>Perbaiki Pengajuan {{ .EditingApp.ApplicationNumber }}</h1>
+      <p>Sesuaikan data atau ganti dokumen sesuai catatan perangkat desa. Nomor pengajuan tetap sama dan status kembali menjadi <strong>Diajukan</strong>.</p>
+    {{ else }}
+      <div class="eyebrow">Layar 02 · Pengajuan Surat Daring</div>
+      <h1>Formulir {{ .LetterType.Name }}</h1>
+      <p>Lengkapi seluruh kolom bertanda bintang (*) dan unggah dokumen PDF, JPG, atau PNG (maks. {{ .MaxUploadMB }} MB per file).</p>
+    {{ end }}
+  </div>
+  {{ if .IsEdit }}
+    <a class="btn btn-ghost" href="/riwayat/{{ .EditingApp.ID }}">← Kembali ke Detail</a>
+  {{ else }}
+    <a class="btn btn-ghost" href="/">← Kembali ke Beranda</a>
+  {{ end }}
+</div>
+
+{{ if and .IsEdit .EditingApp.CorrectionNote }}
+<div class="alert alert-warning">
+  <strong>Catatan Perbaikan dari Perangkat Desa:</strong><br />
+  {{ .EditingApp.CorrectionNote }}
+</div>
+{{ end }}
+
+{{ if .ErrorMsg }}
+<div class="alert alert-error" role="alert">{{ .ErrorMsg }}</div>
+{{ end }}
+
+<div class="form-layout">
+  <form
+    method="post"
+    action="{{ if .IsEdit }}/pengajuan/{{ .EditingApp.ID }}/edit{{ else }}/pengajuan/{{ .LetterType.Code }}{{ end }}"
+    enctype="multipart/form-data"
+    class="card"
+    data-confirm-title="{{ if .IsEdit }}Konfirmasi Kirim Ulang{{ else }}Konfirmasi Pengajuan Surat{{ end }}"
+    data-confirm="{{ if .IsEdit }}Pastikan perbaikan data dan berkas untuk {{ .EditingApp.ApplicationNumber }} sudah sesuai. Status akan kembali menjadi Diajukan. Lanjutkan?{{ else }}Pastikan seluruh data formulir dan dokumen persyaratan {{ .LetterType.Name }} sudah benar. Kirim pengajuan sekarang?{{ end }}"
+    novalidate
+  >
+    <input type="hidden" name="_csrf" value="{{ .CSRFToken }}" />
+
+    <div class="form-section-title">1. Jenis Layanan &amp; Informasi Pemohon</div>
+    <div class="form-grid">
+      <div class="field full">
+        <label for="letterTypeSwitch">Jenis surat <span class="req-star">*</span></label>
+        {{ if .IsEdit }}
+          <input type="text" id="letterTypeSwitch" value="{{ .LetterType.Code }} — {{ .LetterType.Name }}" disabled />
+        {{ else }}
+          <select id="letterTypeSwitch" name="letter_code_view">
+            {{ range .ActiveLetterTypes }}
+              <option value="{{ .Code }}" {{ if eq .Code $.LetterType.Code }}selected{{ end }}>
+                {{ .Code }} — {{ .Name }}{{ if eq .Priority "P0" }} (Prioritas Utama){{ end }}
+              </option>
+            {{ end }}
+          </select>
+        {{ end }}
+      </div>
+
+      {{ range .LetterType.FormFields }}
+        {{ $val := mapGet $.Values .Key }}
+        {{ $err := mapGet $.FieldErrors .Key }}
+        <div class="field {{ if .FullWidth }}full{{ end }} {{ if $err }}has-error{{ end }}">
+          <label for="field_{{ .Key }}">{{ .Label }}{{ if .Required }} <span class="req-star">*</span>{{ end }}</label>
+          {{ if eq .Type "textarea" }}
+            <textarea id="field_{{ .Key }}" name="field_{{ .Key }}" placeholder="{{ .Placeholder }}" {{ if .Required }}required{{ end }}>{{ $val }}</textarea>
+          {{ else if eq .Type "select" }}
+            <select id="field_{{ .Key }}" name="field_{{ .Key }}" {{ if .Required }}required{{ end }}>
+              <option value="">-- Pilih {{ .Label }} --</option>
+              {{ range .Options }}
+                <option value="{{ . }}" {{ if eq $val . }}selected{{ end }}>{{ . }}</option>
+              {{ end }}
+            </select>
+          {{ else if eq .Type "number" }}
+            <input type="number" min="0" max="50" id="field_{{ .Key }}" name="field_{{ .Key }}" value="{{ $val }}" placeholder="{{ .Placeholder }}" {{ if .Required }}required{{ end }} />
+          {{ else }}
+            <input type="text" id="field_{{ .Key }}" name="field_{{ .Key }}" value="{{ $val }}" placeholder="{{ .Placeholder }}" {{ if .Required }}required{{ end }} />
+          {{ end }}
+          {{ if $err }}<div class="field-error">{{ $err }}</div>{{ end }}
+        </div>
+      {{ end }}
+
+      <div class="field full {{ if mapGet .FieldErrors "purpose" }}has-error{{ end }}">
+        <label for="fld_purpose">Keperluan surat <span class="req-star">*</span></label>
+        <textarea id="fld_purpose" name="purpose" required placeholder="Jelaskan tujuan penggunaan surat">{{ .Purpose }}</textarea>
+        {{ if mapGet .FieldErrors "purpose" }}<div class="field-error">{{ mapGet .FieldErrors "purpose" }}</div>{{ end }}
+      </div>
+
+      {{ if .IsEdit }}
+      <div class="field full {{ if mapGet .FieldErrors "revision_note" }}has-error{{ end }}">
+        <label for="fld_rev_note">Catatan perbaikan dari Anda (opsional)</label>
+        <input type="text" id="fld_rev_note" name="revision_note" value="{{ .RevisionNote }}" placeholder="Contoh: Sudah melengkapi jenis usaha dan wilayah RW 01" />
+        <div class="field-hint">Tercatat pada riwayat perubahan status untuk memudahkan pemeriksaan ulang.</div>
+        {{ if mapGet .FieldErrors "revision_note" }}<div class="field-error">{{ mapGet .FieldErrors "revision_note" }}</div>{{ end }}
+      </div>
+      {{ end }}
+    </div>
+
+    <div class="form-section-title">2. Unggah Dokumen Persyaratan (Storage Privat)</div>
+    <div class="alert alert-info text-xs">
+      <strong>Keamanan Unggahan:</strong> File disimpan di folder privat (tidak dapat diakses publik) dan hanya bisa diunduh oleh Anda atau perangkat desa. Server memvalidasi <em>magic bytes</em> asli untuk format <strong>PDF, JPG, atau PNG</strong> (maks. {{ .MaxUploadMB }} MB/file).
+      {{ if .DemoMode }}<strong>Pada mode uji, gunakan file contoh — bukan KTP/KK asli.</strong>{{ end }}
+    </div>
+
+    {{ range .LetterType.AttachmentSlots }}
+      {{ $existing := attBySlot $.ExistingAttachments .Key }}
+      {{ $err := mapGet $.FieldErrors .Key }}
+      <div class="field {{ if $err }}has-error{{ end }}">
+        <label for="file_{{ .Key }}">
+          {{ .RequirementName }}
+          {{ if and .Required (not $existing) }}<span class="req-star">*</span>{{ end }}
+        </label>
+        {{ if $existing }}
+          <div class="doc-row mb-1">
+            <span>
+              Saat ini: <strong>{{ $existing.FileName }}</strong>
+              <span class="muted text-xs">({{ fmtSize $existing.FileSize }})</span>
+            </span>
+            <a class="btn btn-outline btn-sm" href="/lampiran/{{ $existing.ID }}">Unduh</a>
+          </div>
+          <div class="field-hint">Biarkan kosong jika tidak ingin mengganti berkas ini.</div>
+        {{ end }}
+        <input
+          type="file"
+          id="file_{{ .Key }}"
+          name="file_{{ .Key }}"
+          accept=".pdf,.jpg,.jpeg,.png"
+          data-max-bytes="{{ $.MaxUploadBytes }}"
+          {{ if and .Required (not $existing) }}required{{ end }}
+        />
+        <div class="field-hint" id="file_{{ .Key }}_hint">Format: PDF, JPG, PNG · Maksimal {{ $.MaxUploadMB }} MB.</div>
+        {{ if $err }}<div class="field-error">{{ $err }}</div>{{ end }}
+      </div>
+    {{ end }}
+
+    <div class="divider"></div>
+    <div class="row-between">
+      <a class="btn btn-ghost" href="{{ if .IsEdit }}/riwayat/{{ .EditingApp.ID }}{{ else }}/{{ end }}">Kembali</a>
+      <button type="submit" class="btn btn-primary btn-lg">
+        {{ if .IsEdit }}Kirim Ulang Pengajuan{{ else }}Kirim Pengajuan{{ end }}
+      </button>
+    </div>
+  </form>
+
+  <aside class="stack-md" aria-label="Panduan Persyaratan">
+    <div class="card stack-sm">
+      <div class="row-between">
+        <span class="tag {{ if eq .LetterType.Priority "P0" }}tag-p0{{ else }}tag-p1{{ end }}">{{ .LetterType.Code }}</span>
+        <span class="muted text-xs">{{ .LetterType.PriorityLabel }}</span>
+      </div>
+      <h3>Petunjuk Pengisian</h3>
+      <p class="muted">{{ .LetterType.Instructions }}</p>
+      <div class="divider"></div>
+      <div class="kv-label">Persyaratan</div>
+      <ul class="req-list text-sm">
+        {{ range .LetterType.Requirements }}<li>{{ . }}</li>{{ end }}
+      </ul>
+    </div>
+    <div class="card card-tint stack-sm">
+      <div class="kv-label text-primary">Akun Pengaju Aktif</div>
+      <div class="font-bold text-sm">{{ .User.FullName }}</div>
+      <div class="muted text-xs">{{ .User.Email }}</div>
+      <p class="muted text-xs">Pengajuan hanya tampil pada riwayat akun Anda dan dasbor perangkat desa (BR-04).</p>
+    </div>
+  </aside>
+</div>
+{{ end }}

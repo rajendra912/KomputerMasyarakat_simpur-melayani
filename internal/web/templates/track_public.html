@@ -1,0 +1,68 @@
+{{ define "content" }}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Pelacakan Publik · Minimisasi Data (UU PDP)</div>
+    <h1>Lacak Status Nomor Tiket</h1>
+    <p>Masukkan nomor pengajuan untuk memeriksa status terakhir secara cepat. Demi pelindungan data pribadi (UU No. 27/2022), halaman publik <strong>tidak menampilkan nama pemohon, alamat, keperluan, catatan, maupun berkas</strong>.</p>
+  </div>
+  <a class="btn btn-ghost" href="/">← Beranda</a>
+</div>
+
+<form method="get" action="/lacak" class="toolbar">
+  <label for="ticketQuery" class="sr-only">Nomor Pengajuan</label>
+  <input type="text" id="ticketQuery" name="nomor" value="{{ .Ticket }}" placeholder="Masukkan nomor tiket (contoh: SM-2026-002)" required />
+  <button type="submit" class="btn btn-primary">Lacak Status</button>
+  {{ if .DemoMode }}
+    <div class="row-gap">
+      <a class="btn btn-outline btn-sm" href="/lacak?nomor=SM-2026-001">001</a>
+      <a class="btn btn-outline btn-sm" href="/lacak?nomor=SM-2026-002">002</a>
+      <a class="btn btn-outline btn-sm" href="/lacak?nomor=SM-2026-003">003</a>
+      <a class="btn btn-outline btn-sm" href="/lacak?nomor=SM-2026-004">004</a>
+    </div>
+  {{ end }}
+</form>
+
+{{ if .Result }}
+  <div class="card stack-md">
+    <div class="row-between">
+      <div>
+        <span class="app-num">{{ .Result.ApplicationNumber }}</span>
+        <h2 class="mt-1">{{ .Result.LetterName }} ({{ .Result.LetterCode }})</h2>
+      </div>
+      <span class="status-badge {{ statusClass .Result.Status }}"><span class="status-dot"></span>{{ .Result.Status }}</span>
+    </div>
+    <p class="muted">{{ .Result.StatusDescription }}</p>
+    <div class="stepper" aria-label="Tahapan status">
+      {{ range stepper .Result.Status }}
+        <div class="step-node {{ .State }}">
+          <span>{{ .Sub }}</span>
+          <strong>{{ .Label }}</strong>
+        </div>
+      {{ end }}
+    </div>
+    <div class="kv-grid">
+      <div>
+        <div class="kv-label">Tanggal Diajukan</div>
+        <div class="kv-val">{{ fmtDateTime .Result.SubmittedAt }}</div>
+      </div>
+      <div>
+        <div class="kv-label">Terakhir Diperbarui</div>
+        <div class="kv-val">{{ fmtDateTime .Result.UpdatedAt }}</div>
+      </div>
+    </div>
+    <div class="alert alert-info mb-0">
+      Untuk melihat detail permohonan, catatan perbaikan, riwayat lengkap, atau mengunduh berkas, silakan <a href="/login"><strong>masuk menggunakan akun warga pemilik permohonan</strong></a>.
+    </div>
+  </div>
+{{ else if .NotFound }}
+  <div class="empty-state">
+    <h3>Nomor Tiket Tidak Ditemukan</h3>
+    <p>Nomor pengajuan <strong>{{ .Ticket }}</strong> tidak terdaftar di sistem. Pastikan penulisan format benar (contoh: <code>SM-2026-001</code>).</p>
+  </div>
+{{ else }}
+  <div class="empty-state">
+    <h3>Masukkan Nomor Pengajuan Anda</h3>
+    <p>Ketik nomor tiket pada kolom di atas untuk melihat tahapan proses surat secara mandiri tanpa login.</p>
+  </div>
+{{ end }}
+{{ end }}

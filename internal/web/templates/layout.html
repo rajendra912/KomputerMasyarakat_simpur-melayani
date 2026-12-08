@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ .Title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  {{ if .DemoMode }}
+  <div class="demo-banner" role="region" aria-label="Pemberitahuan Lingkungan Uji">
+    <span class="demo-pill">Mode Uji / UAT</span>
+    <strong>Simpur Melayani (Go + SQLite)</strong> berjalan dengan data simulasi. Jangan gunakan NIK asli atau dokumen pribadi warga sungguhan.
+  </div>
+  {{ end }}
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">SM</span>
+        <span>
+          <span class="brand-title">Simpur Melayani</span>
+          <span class="brand-sub">Desa Simpur · Kec. Belik, Kab. Pemalang</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi Utama">
+        {{ if and .User .User.IsOfficer }}
+          <a class="nav-link {{ if eq .ActiveNav "admin" }}active{{ end }}" href="/admin">Dasbor Perangkat</a>
+          <a class="nav-link {{ if eq .ActiveNav "home" }}active{{ end }}" href="/">Pratinjau Beranda</a>
+          <a class="nav-link {{ if eq .ActiveNav "track" }}active{{ end }}" href="/lacak">Lacak Tiket</a>
+        {{ else if and .User .User.IsResident }}
+          <a class="nav-link {{ if eq .ActiveNav "home" }}active{{ end }}" href="/">Beranda</a>
+          <a class="nav-link {{ if eq .ActiveNav "apply" }}active{{ end }}" href="/pengajuan/SKU">Ajukan Surat</a>
+          <a class="nav-link {{ if eq .ActiveNav "tracking" }}active{{ end }}" href="/riwayat">Riwayat Saya</a>
+          <a class="nav-link {{ if eq .ActiveNav "track" }}active{{ end }}" href="/lacak">Lacak Tiket</a>
+        {{ else }}
+          <a class="nav-link {{ if eq .ActiveNav "home" }}active{{ end }}" href="/">Beranda</a>
+          <a class="nav-link {{ if eq .ActiveNav "track" }}active{{ end }}" href="/lacak">Lacak Tiket</a>
+        {{ end }}
+      </nav>
+
+      <div class="nav-auth">
+        {{ if .User }}
+          <span class="user-chip {{ if .User.IsOfficer }}is-admin{{ end }}" title="{{ .User.Email }}">
+            {{ .User.FullName }} · {{ .User.RoleLabel }}
+          </span>
+          <form method="post" action="/logout" class="inline-form">
+            <input type="hidden" name="_csrf" value="{{ .CSRFToken }}" />
+            <button type="submit" class="btn btn-ghost btn-sm">Keluar</button>
+          </form>
+        {{ else }}
+          <a class="btn btn-ghost btn-sm" href="/login">Masuk</a>
+          <a class="btn btn-primary btn-sm" href="/register">Daftar Warga</a>
+        {{ end }}
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    {{ if .Flash }}
+      <div class="alert alert-{{ .Flash.Type }}" role="status" aria-live="polite">
+        {{ .Flash.Text }}
+      </div>
+    {{ end }}
+
+    {{ template "content" . }}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>Simpur Melayani</strong> — Sistem Informasi Pelayanan Administrasi Surat Desa Simpur, Kec. Belik, Kab. Pemalang.</div>
+      <div>Go SSR + SQLite · S1 Teknik Informatika FMIPA UNNES ({{ .CurrentYear }})</div>
+    </div>
+  </footer>
+
+  <!-- Dialog Konfirmasi Global (aksesibel, CSP-safe) -->
+  <div class="modal-backdrop" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-hd" id="confirmModalTitle">Konfirmasi Tindakan</div>
+      <div class="modal-bd" id="confirmModalMsg">Apakah Anda yakin ingin melanjutkan?</div>
+      <div class="modal-ft">
+        <button type="button" class="btn btn-ghost btn-sm" id="confirmModalCancel">Batal</button>
+        <button type="button" class="btn btn-primary btn-sm" id="confirmModalOk">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+{{ define "content" }}
+<div class="admin-layout">
+  <aside class="admin-sidebar" aria-label="Menu Perangkat Desa">
+    <div class="sidebar-title">Menu Perangkat Desa</div>
+    <div class="sidebar-nav">
+      <a class="sidebar-link" href="/admin"><span>Daftar Pengajuan</span></a>
+      <a class="sidebar-link active" href="/admin/layanan"><span>Kelola Persyaratan</span></a>
+      <a class="sidebar-link" href="/"><span>Pratinjau Beranda</span></a>
+    </div>
+  </aside>
+
+  <div class="min-w-0">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Pengelolaan Layanan · FR-06</div>
+        <h1>Kelola Informasi &amp; Persyaratan Surat</h1>
+        <p>Perubahan yang disimpan di sini langsung memperbarui halaman Beranda, detail persyaratan publik, dan formulir warga.</p>
+      </div>
+      <a class="btn btn-ghost" href="/admin">← Dasbor</a>
+    </div>
+
+    <div class="stack-md">
+      {{ range .LetterTypes }}
+      <form method="post" action="/admin/layanan/{{ .ID }}" class="card">
+        <input type="hidden" name="_csrf" value="{{ $.CSRFToken }}" />
+        <div class="row-between mb-1">
+          <div>
+            <span class="service-code">{{ .Code }} · {{ .PriorityLabel }}</span>
+            <h2 class="service-title">{{ .Name }}</h2>
+          </div>
+          <span class="tag {{ if .IsActive }}tag-p0{{ else }}tag-off{{ end }}">{{ if .IsActive }}Aktif{{ else }}Nonaktif{{ end }}</span>
+        </div>
+
+        <div class="form-grid mt-1">
+          <div class="field full">
+            <label for="desc_{{ .ID }}">Deskripsi layanan <span class="req-star">*</span></label>
+            <textarea id="desc_{{ .ID }}" name="description" required>{{ .Description }}</textarea>
+          </div>
+          <div class="field">
+            <label for="usage_{{ .ID }}">Kegunaan surat <span class="req-star">*</span></label>
+            <textarea id="usage_{{ .ID }}" name="usage" required>{{ .Usage }}</textarea>
+          </div>
+          <div class="field">
+            <label for="inst_{{ .ID }}">Petunjuk pengajuan <span class="req-star">*</span></label>
+            <textarea id="inst_{{ .ID }}" name="instructions" required>{{ .Instructions }}</textarea>
+          </div>
+          <div class="field full">
+            <label for="req_{{ .ID }}">Daftar persyaratan (satu item per baris) <span class="req-star">*</span></label>
+            <textarea id="req_{{ .ID }}" name="requirements" required>{{ joinLines .Requirements }}</textarea>
+          </div>
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" name="is_active" value="1" {{ if .IsActive }}checked{{ end }} />
+          <span><strong>Layanan aktif dan tersedia</strong> untuk diajukan oleh warga.</span>
+        </label>
+
+        <div class="row-between">
+          <span class="muted text-xs">Terakhir diubah: {{ fmtDateTime .UpdatedAt }}</span>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan {{ .Code }}</button>
+        </div>
+      </form>
+      {{ end }}
+    </div>
+  </div>
+</div>
+{{ end }}

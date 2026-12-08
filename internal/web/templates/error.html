@@ -1,0 +1,17 @@
+{{ define "content" }}
+<div class="empty-state error-card">
+  <div class="eyebrow">Kode Status {{ .Code }}</div>
+  <h1>{{ .Heading }}</h1>
+  <p>{{ .Message }}</p>
+  <div class="row-gap justify-center">
+    <a class="btn btn-primary" href="/">Kembali ke Beranda</a>
+    {{ if and .User .User.IsOfficer }}
+      <a class="btn btn-outline" href="/admin">Buka Dasbor</a>
+    {{ else if and .User .User.IsResident }}
+      <a class="btn btn-outline" href="/riwayat">Riwayat Saya</a>
+    {{ else }}
+      <a class="btn btn-outline" href="/login">Masuk</a>
+    {{ end }}
+  </div>
+</div>
+{{ end }}

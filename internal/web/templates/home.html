@@ -1,0 +1,128 @@
+{{ define "content" }}
+{{ if and .User .User.IsOfficer }}
+<div class="alert alert-info row-between">
+  <span>Anda sedang melihat <strong>pratinjau beranda masyarakat</strong> sebagai Perangkat Desa. Pengajuan surat dilakukan melalui akun warga.</span>
+  <a class="btn btn-primary btn-sm" href="/admin">Kembali ke Dasbor</a>
+</div>
+{{ end }}
+
+<section class="hero" aria-labelledby="homeHeading">
+  <div class="hero-grid">
+    <div>
+      <span class="hero-pill">Desa Simpur · Kec. Belik, Kab. Pemalang</span>
+      <h1 id="homeHeading">Pelayanan Administrasi Surat Lebih Jelas, Cepat, dan Terpantau</h1>
+      <p>Lihat persyaratan surat sebelum datang ke Balai Desa, ajukan permohonan beserta dokumen secara daring, dan pantau perkembangan status surat Anda secara mandiri.</p>
+      <div class="hero-actions">
+        {{ if and .User .User.IsOfficer }}
+          <a class="btn btn-white btn-lg" href="/admin">Buka Dasbor Perangkat</a>
+        {{ else if and .User .User.IsResident }}
+          {{ if gt .ActiveCount 0 }}
+            <a class="btn btn-white btn-lg" href="/pengajuan/{{ .PrimaryCode }}">Ajukan {{ .PrimaryCode }} Sekarang</a>
+          {{ end }}
+          <a class="btn btn-white-outline btn-lg" href="/riwayat">Riwayat &amp; Status Saya</a>
+        {{ else }}
+          {{ if gt .ActiveCount 0 }}
+            <a class="btn btn-white btn-lg" href="/pengajuan/{{ .PrimaryCode }}">Ajukan {{ .PrimaryCode }} Sekarang</a>
+          {{ end }}
+          <a class="btn btn-white-outline btn-lg" href="/lacak">Lacak Nomor Tiket</a>
+        {{ end }}
+      </div>
+    </div>
+    <div class="hero-facts" aria-label="Ringkasan Profil Desa Simpur">
+      <div class="hero-fact">
+        <div class="hero-fact-val">5.817</div>
+        <div class="hero-fact-lbl">Penduduk (LKjIP 2024)</div>
+      </div>
+      <div class="hero-fact">
+        <div class="hero-fact-val">3 RW · 34 RT</div>
+        <div class="hero-fact-lbl">Wilayah Administrasi</div>
+      </div>
+      <div class="hero-fact">
+        <div class="hero-fact-val">{{ .ActiveCount }} Layanan</div>
+        <div class="hero-fact-lbl">Prioritas utama: SKU</div>
+      </div>
+      <div class="hero-fact">
+        <div class="hero-fact-val">6 Tahap</div>
+        <div class="hero-fact-lbl">Status transparan</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="steps-strip" aria-label="Alur Singkat Pelayanan">
+  <div class="step-chip">
+    <div class="step-num">1</div>
+    <div>
+      <h3>Cek Persyaratan</h3>
+      <p>Lihat detail syarat setiap jenis surat tanpa perlu masuk akun.</p>
+    </div>
+  </div>
+  <div class="step-chip">
+    <div class="step-num">2</div>
+    <div>
+      <h3>Ajukan Daring</h3>
+      <p>Masuk akun warga, isi formulir, dan unggah dokumen PDF/JPG/PNG.</p>
+    </div>
+  </div>
+  <div class="step-chip">
+    <div class="step-num">3</div>
+    <div>
+      <h3>Verifikasi Desa</h3>
+      <p>Perangkat desa memeriksa berkas, memberi catatan, atau memproses surat.</p>
+    </div>
+  </div>
+  <div class="step-chip">
+    <div class="step-num">4</div>
+    <div>
+      <h3>Pantau &amp; Ambil</h3>
+      <p>Pantau progres hingga surat disahkan dan siap diambil di Balai Desa.</p>
+    </div>
+  </div>
+</div>
+
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Layar 01 · Katalog Layanan Surat</div>
+    <h1>Daftar Jenis Layanan &amp; Persyaratan</h1>
+    <p>Surat Keterangan Usaha (SKU) diprioritaskan berdasarkan hasil wawancara perangkat Desa Simpur. Layanan lainnya merupakan layanan tambahan yang dapat dikonfigurasi oleh perangkat desa.</p>
+  </div>
+</div>
+
+<div class="services-grid">
+  {{ range .LetterTypes }}
+  <article class="service-card {{ if eq .Priority "P0" }}is-priority{{ end }} {{ if not .IsActive }}is-inactive{{ end }}">
+    <div class="service-top">
+      <div>
+        <div class="service-code">{{ .Code }}</div>
+        <h2 class="service-title">{{ .Name }}</h2>
+      </div>
+      {{ if not .IsActive }}
+        <span class="tag tag-off">Nonaktif</span>
+      {{ else if eq .Priority "P0" }}
+        <span class="tag tag-p0">{{ .PriorityLabel }}</span>
+      {{ else }}
+        <span class="tag tag-p1">{{ .PriorityLabel }}</span>
+      {{ end }}
+    </div>
+    <p class="service-desc">{{ .Description }}</p>
+    <div class="muted text-xs">
+      {{ len .Requirements }} persyaratan · {{ len .AttachmentSlots }} dokumen unggah (maks. {{ $.MaxUploadMB }} MB/file)
+    </div>
+    <div class="service-actions">
+      <a class="btn btn-outline" href="/layanan/{{ .Code }}">Lihat Persyaratan</a>
+      {{ if and $.User $.User.IsOfficer }}
+        <a class="btn btn-ghost" href="/admin/layanan">Kelola di Dasbor</a>
+      {{ else if .IsActive }}
+        <a class="btn btn-primary" href="/pengajuan/{{ .Code }}">Ajukan Surat</a>
+      {{ else }}
+        <button type="button" class="btn btn-ghost" disabled>Sementara Tutup</button>
+      {{ end }}
+    </div>
+  </article>
+  {{ end }}
+</div>
+
+<div class="alert alert-success mb-0">
+  <strong>Layanan Tatap Muka Tetap Tersedia:</strong> Simpur Melayani tidak menggantikan kewenangan Pemerintah Desa Simpur. Pengesahan dan penandatanganan surat resmi tetap dilakukan oleh Kepala Desa atau pihak yang berwenang mewakilinya. Warga tanpa akses internet tetap dapat dilayani langsung di Balai Desa.
+</div>
+{{ end }}

@@ -1,0 +1,214 @@
+{{ define "content" }}
+{{ $app := .Detail.Application }}
+{{ $lt := .Detail.LetterType }}
+{{ $checked := countVerified .Detail.Attachments }}
+{{ $isDone := eq $app.Status "Selesai" }}
+
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Layar 05 · Detail &amp; Verifikasi Pengajuan</div>
+    <div class="row-gap">
+      <h1>{{ $app.ApplicationNumber }}</h1>
+      <span class="status-badge {{ statusClass $app.Status }}"><span class="status-dot"></span>{{ $app.Status }}</span>
+    </div>
+    <p>{{ $lt.Name }} ({{ $lt.Code }}) · Diajukan {{ fmtDateTime $app.SubmittedAt }}</p>
+  </div>
+  <a class="btn btn-ghost" href="/admin">← Kembali ke Dasbor</a>
+</div>
+
+<div class="card mb-2">
+  <div class="row-between">
+    <span class="kv-label">Siklus Status Ketat (BR-08)</span>
+    <span class="muted text-xs">
+      Transisi sah berikutnya: <strong>{{ if .NextSummary }}{{ .NextSummary }}{{ else }}Tidak ada (status akhir){{ end }}</strong>
+    </span>
+  </div>
+  <div class="stepper" aria-label="Tahapan status">
+    {{ range stepper $app.Status }}
+      <div class="step-node {{ .State }}">
+        <span>{{ .Sub }}</span>
+        <strong>{{ .Label }}</strong>
+      </div>
+    {{ end }}
+  </div>
+</div>
+
+<div class="split-grid">
+  <div class="stack-md">
+    <div class="card">
+      <div class="form-section-title">Identitas Pemohon &amp; Data Formulir</div>
+      <div class="kv-grid">
+        <div class="kv-item">
+          <div class="kv-label">Akun Pemohon</div>
+          <div class="kv-val">{{ $app.OwnerName }}<br /><span class="muted text-xs">{{ $app.OwnerEmail }}</span></div>
+        </div>
+        <div class="kv-item">
+          <div class="kv-label">Terakhir Diperbarui</div>
+          <div class="kv-val">{{ fmtDateTime $app.UpdatedAt }}</div>
+        </div>
+        {{ range $lt.FormFields }}
+          <div class="kv-item {{ if .FullWidth }}full{{ end }}">
+            <div class="kv-label">{{ .Label }}</div>
+            <div class="kv-val">{{ or (mapGet $app.FormData .Key) "—" }}</div>
+          </div>
+        {{ end }}
+        <div class="kv-item full">
+          <div class="kv-label">Keperluan Surat</div>
+          <div class="kv-val">{{ $app.Purpose }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between mb-1">
+        <div class="form-section-title mb-0 border-none">Pemeriksaan Kelengkapan Berkas (FR-36)</div>
+        <span class="tag {{ if and (gt (len .Detail.Attachments) 0) (eq $checked (len .Detail.Attachments)) }}tag-p0{{ else }}tag-p1{{ end }}">
+          {{ $checked }}/{{ len .Detail.Attachments }} lengkap
+        </span>
+      </div>
+      {{ if eq (len .Detail.Attachments) 0 }}
+        <p class="muted">Tidak ada dokumen terlampir.</p>
+      {{ else }}
+        <ul class="doc-list">
+          {{ range .Detail.Attachments }}
+            <li class="doc-row {{ if .Verified }}verified{{ end }}">
+              <div>
+                <div class="font-bold">{{ .RequirementName }}</div>
+                <div class="muted text-xs">{{ .FileName }} · {{ .FileType }} · {{ fmtSize .FileSize }}</div>
+              </div>
+              <div class="row-gap">
+                <a class="btn btn-outline btn-sm" href="/lampiran/{{ .ID }}">Unduh</a>
+                {{ if not $isDone }}
+                  <form method="post" action="/admin/lampiran/{{ .ID }}/verifikasi" class="inline-form">
+                    <input type="hidden" name="_csrf" value="{{ $.CSRFToken }}" />
+                    <input type="hidden" name="return_to" value="/admin/pengajuan/{{ $app.ID }}" />
+                    <input type="hidden" name="verified" value="{{ if .Verified }}0{{ else }}1{{ end }}" />
+                    <button type="submit" class="btn {{ if .Verified }}btn-ghost{{ else }}btn-primary{{ end }} btn-sm">
+                      {{ if .Verified }}Batalkan Cek{{ else }}Tandai Lengkap{{ end }}
+                    </button>
+                  </form>
+                {{ else }}
+                  <span class="tag tag-p0">{{ if .Verified }}Lengkap{{ else }}Arsip{{ end }}</span>
+                {{ end }}
+              </div>
+            </li>
+          {{ end }}
+        </ul>
+      {{ end }}
+    </div>
+
+    <div class="card">
+      <div class="form-section-title">Riwayat Perubahan Status (Audit Log)</div>
+      <div class="timeline">
+        {{ range .Detail.History }}
+          <div class="tl-item">
+            <div class="row-between">
+              <div class="row-gap">
+                {{ if .PreviousStatus }}<span class="muted text-xs">{{ .PreviousStatus }} →</span>{{ end }}
+                <span class="status-badge {{ statusClass .NewStatus }}"><span class="status-dot"></span>{{ .NewStatus }}</span>
+              </div>
+              <span class="muted text-xs">{{ fmtDateTime .CreatedAt }}</span>
+            </div>
+            <div class="muted text-xs mt-1">Oleh: {{ .ChangedByName }} ({{ roleLabel .ChangedByRole }})</div>
+            {{ if .Note }}<div class="mt-1 text-sm">{{ .Note }}</div>{{ end }}
+          </div>
+        {{ end }}
+      </div>
+    </div>
+  </div>
+
+  <aside class="stack-md">
+    <div class="card sticky-panel stack-sm">
+      <div class="form-section-title">Tindakan Perangkat Desa</div>
+
+      {{ if eq $app.Status "Diajukan" }}
+        <p class="muted text-sm">Periksa berkas terlebih dahulu. Anda dapat memverifikasi pengajuan atau mengembalikannya untuk perbaikan (<strong>catatan wajib diisi</strong>).</p>
+        <form method="post" action="/admin/pengajuan/{{ $app.ID }}/status" data-confirm="Konfirmasi perubahan status untuk {{ $app.ApplicationNumber }}?">
+          <input type="hidden" name="_csrf" value="{{ .CSRFToken }}" />
+          <div class="field">
+            <label for="vNote">Catatan Verifikasi / Perbaikan</label>
+            <textarea id="vNote" name="note" placeholder="Wajib diisi jika memilih Minta Perbaikan (BR-06). Opsional jika Verifikasi."></textarea>
+          </div>
+          <div class="stack-sm">
+            <button
+              type="submit"
+              name="target_status"
+              value="Terverifikasi"
+              class="btn btn-primary btn-lg btn-block"
+              data-confirm-title="Verifikasi Pengajuan?"
+              data-confirm="Nyatakan pengajuan {{ $app.ApplicationNumber }} lengkap dan ubah status menjadi Terverifikasi?"
+            >Verifikasi → Terverifikasi</button>
+            <button
+              type="submit"
+              name="target_status"
+              value="Perlu Perbaikan"
+              class="btn btn-warning btn-block"
+              data-confirm-title="Minta Perbaikan ke Warga?"
+              data-confirm="Kembalikan {{ $app.ApplicationNumber }} ke warga dengan status Perlu Perbaikan? Pastikan catatan perbaikan sudah terisi."
+            >Minta Perbaikan → Perlu Perbaikan</button>
+          </div>
+        </form>
+
+      {{ else if eq $app.Status "Perlu Perbaikan" }}
+        <div class="alert alert-warning mb-0">
+          <strong>Menunggu Perbaikan Warga</strong><br />
+          Sesuai PRD Bab 10.1, hanya warga pemohon yang dapat memperbaiki dan mengirim ulang agar status kembali menjadi <strong>Diajukan</strong>.
+        </div>
+        <div class="kv-label mt-1">Catatan Terkirim</div>
+        <div class="muted text-sm card-subbox">{{ $app.CorrectionNote }}</div>
+
+      {{ else if eq $app.Status "Terverifikasi" }}
+        <p class="muted text-sm">Persyaratan sudah lengkap. Ubah status menjadi <strong>Diproses</strong> ketika surat mulai disiapkan dan diajukan untuk penandatanganan resmi.</p>
+        <form method="post" action="/admin/pengajuan/{{ $app.ID }}/status" data-confirm-title="Mulai Pemrosesan?" data-confirm="Ubah status {{ $app.ApplicationNumber }} menjadi Diproses?">
+          <input type="hidden" name="_csrf" value="{{ .CSRFToken }}" />
+          <input type="hidden" name="target_status" value="Diproses" />
+          <div class="field">
+            <label for="vNote">Catatan pemrosesan (opsional)</label>
+            <textarea id="vNote" name="note" placeholder="Contoh: Surat mulai dicetak dan diajukan ke Kepala Desa."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block">Mulai Proses Surat → Diproses</button>
+        </form>
+
+      {{ else if eq $app.Status "Diproses" }}
+        <p class="muted text-sm">Status <strong>Siap Diambil</strong> hanya boleh diberikan setelah surat fisik disahkan oleh pihak berwenang (BR-09).</p>
+        <form method="post" action="/admin/pengajuan/{{ $app.ID }}/status" data-confirm-title="Tandai Siap Diambil?" data-confirm="Konfirmasi bahwa surat {{ $app.ApplicationNumber }} sudah ditandatangani dan siap diambil warga di Balai Desa?">
+          <input type="hidden" name="_csrf" value="{{ .CSRFToken }}" />
+          <input type="hidden" name="target_status" value="Siap Diambil" />
+          <label class="check-row">
+            <input type="checkbox" name="signed_confirmed" value="1" required />
+            <span><strong>Konfirmasi pengesahan (BR-09):</strong> Surat fisik telah ditandatangani Kepala Desa atau pihak berwenang dan tersedia di Balai Desa Simpur.</span>
+          </label>
+          <div class="field">
+            <label for="vNote">Info pengambilan untuk warga (opsional)</label>
+            <textarea id="vNote" name="note" placeholder="Contoh: Dapat diambil Senin–Jumat pukul 08.00–14.00 WIB di Loket Pelayanan."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block">Tandai Siap Diambil</button>
+        </form>
+
+      {{ else if eq $app.Status "Siap Diambil" }}
+        <p class="muted text-sm">Setelah surat fisik diserahkan kepada pemohon di Balai Desa Simpur, tandai sebagai <strong>Selesai</strong>.</p>
+        <form method="post" action="/admin/pengajuan/{{ $app.ID }}/status" data-confirm-title="Tandai Selesai?" data-confirm="Tandai {{ $app.ApplicationNumber }} telah diserahkan (Selesai)? Setelah Selesai, pengajuan tidak dapat diubah lagi (BR-11).">
+          <input type="hidden" name="_csrf" value="{{ .CSRFToken }}" />
+          <input type="hidden" name="target_status" value="Selesai" />
+          <div class="field">
+            <label for="vNote">Catatan penyerahan (opsional)</label>
+            <textarea id="vNote" name="note" placeholder="Contoh: Surat telah diserahkan kepada pemohon di Balai Desa."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block">Tandai Surat Diserahkan → Selesai</button>
+        </form>
+
+      {{ else }}
+        <div class="alert alert-neutral mb-0">
+          <strong>Status Akhir — Read-Only (BR-11)</strong><br />
+          Diselesaikan pada <strong>{{ fmtDateTimePtr $app.CompletedAt }}</strong>. Pengajuan berstatus Selesai tidak dapat diubah lagi (AC-18).
+        </div>
+      {{ end }}
+
+      <div class="divider"></div>
+      <p class="muted text-xs">
+        Server menolak segala perubahan status di luar urutan PRD Bab 10.1 (AC-12). Setiap perubahan otomatis mencatat waktu &amp; pelaku (FR-40).
+      </p>
+    </div>
+  </aside>
+</div>
+{{ end }}

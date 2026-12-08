@@ -1,0 +1,30 @@
+services:
+  simpur-melayani:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: simpur-melayani:local
+    container_name: simpur-melayani
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      PORT: "8080"
+      DB_PATH: /data/simpur.db
+      UPLOAD_DIR: /data/uploads
+      DEMO_MODE: "${DEMO_MODE:-true}"
+      SECURE_COOKIE: "${SECURE_COOKIE:-false}"
+      SESSION_TTL_HOURS: "${SESSION_TTL_HOURS:-24}"
+      MAX_UPLOAD_MB: "${MAX_UPLOAD_MB:-5}"
+      TRUSTED_ORIGIN: "${TRUSTED_ORIGIN:-}"
+    volumes:
+      - simpur_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  simpur_data:

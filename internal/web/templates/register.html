@@ -1,0 +1,63 @@
+{{ define "content" }}
+<div class="auth-wrap">
+  <div class="card">
+    <div class="eyebrow">Pendaftaran Masyarakat</div>
+    <h1 class="auth-title">Daftar Akun Warga Baru</h1>
+    <p class="muted mt-1">Kata sandi diamankan menggunakan hash <strong>Argon2id</strong>. Akun yang didaftarkan otomatis berperan sebagai <strong>Warga</strong>.</p>
+
+    {{ if .ErrorMsg }}
+      <div class="alert alert-error mt-2" role="alert">{{ .ErrorMsg }}</div>
+    {{ end }}
+
+    {{ if .DemoMode }}
+      <div class="alert alert-warning mt-2 text-xs">
+        <strong>Catatan Mode Uji:</strong> Gunakan nama &amp; email simulasi, jangan menggunakan data kependudukan pribadi asli.
+      </div>
+    {{ end }}
+
+    <form method="post" action="/register" class="mt-2" novalidate>
+      <input type="hidden" name="_csrf" value="{{ .CSRFToken }}" />
+
+      <div class="field {{ if mapGet .FieldErrors "full_name" }}has-error{{ end }}">
+        <label for="regName">Nama Lengkap (Simulasi) <span class="req-star">*</span></label>
+        <input type="text" id="regName" name="full_name" value="{{ .Form.FullName }}" required autocomplete="name" placeholder="Contoh: Warga Simulasi 03" />
+        {{ if mapGet .FieldErrors "full_name" }}<div class="field-error">{{ mapGet .FieldErrors "full_name" }}</div>{{ end }}
+      </div>
+
+      <div class="field {{ if mapGet .FieldErrors "email" }}has-error{{ end }}">
+        <label for="regEmail">Email <span class="req-star">*</span></label>
+        <input type="email" id="regEmail" name="email" value="{{ .Form.Email }}" required autocomplete="email" placeholder="warga3@simpur.demo" />
+        {{ if mapGet .FieldErrors "email" }}<div class="field-error">{{ mapGet .FieldErrors "email" }}</div>{{ end }}
+      </div>
+
+      <div class="field {{ if mapGet .FieldErrors "area_note" }}has-error{{ end }}">
+        <label for="regArea">Wilayah RW / Dusun (Opsional)</label>
+        <input type="text" id="regArea" name="area_note" value="{{ .Form.AreaNote }}" placeholder="Contoh: RW 02, Desa Simpur (simulasi)" />
+        {{ if mapGet .FieldErrors "area_note" }}<div class="field-error">{{ mapGet .FieldErrors "area_note" }}</div>{{ end }}
+      </div>
+
+      <div class="field {{ if mapGet .FieldErrors "password" }}has-error{{ end }}">
+        <label for="regPassword">Kata Sandi <span class="req-star">*</span></label>
+        <div class="password-row">
+          <input type="password" id="regPassword" name="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter" />
+          <button type="button" class="btn btn-ghost btn-sm" data-toggle-password="regPassword">Lihat</button>
+        </div>
+        {{ if mapGet .FieldErrors "password" }}<div class="field-error">{{ mapGet .FieldErrors "password" }}</div>{{ end }}
+      </div>
+
+      <div class="field {{ if mapGet .FieldErrors "password_confirm" }}has-error{{ end }}">
+        <label for="regPasswordConfirm">Konfirmasi Kata Sandi <span class="req-star">*</span></label>
+        <input type="password" id="regPasswordConfirm" name="password_confirm" required minlength="8" autocomplete="new-password" placeholder="Ulangi kata sandi" />
+        {{ if mapGet .FieldErrors "password_confirm" }}<div class="field-error">{{ mapGet .FieldErrors "password_confirm" }}</div>{{ end }}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block mt-1">Buat Akun Warga</button>
+    </form>
+
+    <div class="divider"></div>
+    <p class="muted text-center">
+      Sudah memiliki akun? <a href="/login"><strong>Masuk di sini</strong></a>
+    </p>
+  </div>
+</div>
+{{ end }}

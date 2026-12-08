@@ -1,0 +1,73 @@
+{{ define "content" }}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Informasi Layanan · Kode {{ .LetterType.Code }}</div>
+    <h1>{{ .LetterType.Name }}</h1>
+    <p>Informasi persyaratan dapat dilihat secara terbuka tanpa login (FR-05).</p>
+  </div>
+  <a class="btn btn-ghost" href="/">← Kembali ke Beranda</a>
+</div>
+
+<div class="card stack-md">
+  <div class="row-gap">
+    <span class="tag {{ if eq .LetterType.Priority "P0" }}tag-p0{{ else }}tag-p1{{ end }}">{{ .LetterType.PriorityLabel }}</span>
+    {{ if .LetterType.IsActive }}
+      <span class="tag tag-p0">Layanan Tersedia</span>
+    {{ else }}
+      <span class="tag tag-off">Sementara Nonaktif</span>
+    {{ end }}
+    <span class="muted text-xs">Diperbarui: {{ fmtDateTime .LetterType.UpdatedAt }}</span>
+  </div>
+
+  <div>
+    <div class="kv-label">Deskripsi Layanan</div>
+    <p class="kv-val">{{ .LetterType.Description }}</p>
+  </div>
+
+  <div>
+    <div class="kv-label">Kegunaan Surat</div>
+    <p class="kv-val">{{ .LetterType.Usage }}</p>
+  </div>
+
+  <div>
+    <div class="kv-label">Daftar Persyaratan</div>
+    <ul class="req-list mt-1">
+      {{ range .LetterType.Requirements }}
+        <li>{{ . }}</li>
+      {{ end }}
+    </ul>
+  </div>
+
+  <div>
+    <div class="kv-label">Berkas Unggahan pada Formulir Daring</div>
+    <ul class="req-list mt-1">
+      {{ range .LetterType.AttachmentSlots }}
+        <li>{{ .RequirementName }} — <strong>{{ if .Required }}Wajib{{ else }}Opsional{{ end }}</strong> (PDF, JPG, atau PNG, maks. {{ $.MaxUploadMB }} MB)</li>
+      {{ end }}
+    </ul>
+  </div>
+
+  <div>
+    <div class="kv-label">Petunjuk Pengajuan</div>
+    <p class="kv-val muted">{{ .LetterType.Instructions }}</p>
+  </div>
+
+  {{ if .DemoMode }}
+  <div class="alert alert-warning mb-0">
+    <strong>Catatan Simulasi:</strong> Daftar persyaratan di atas merupakan contoh untuk pengujian sistem dan bukan persyaratan resmi Pemerintah Desa Simpur sebelum divalidasi perangkat desa.
+  </div>
+  {{ end }}
+
+  <div class="divider"></div>
+  <div class="row-between">
+    <a class="btn btn-ghost" href="/">Kembali</a>
+    {{ if and .User .User.IsOfficer }}
+      <a class="btn btn-primary" href="/admin/layanan">Ubah Persyaratan</a>
+    {{ else if .LetterType.IsActive }}
+      <a class="btn btn-primary btn-lg" href="/pengajuan/{{ .LetterType.Code }}">Ajukan {{ .LetterType.Code }} Sekarang →</a>
+    {{ else }}
+      <button type="button" class="btn btn-ghost" disabled>Layanan Tidak Aktif</button>
+    {{ end }}
+  </div>
+</div>
+{{ end }}

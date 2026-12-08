@@ -1,0 +1,54 @@
+{{ define "content" }}
+<div class="auth-wrap">
+  <div class="card">
+    <div class="eyebrow">Autentikasi Aman · Argon2id</div>
+    <h1 class="auth-title">Masuk ke Simpur Melayani</h1>
+    <p class="muted mt-1">Gunakan akun warga untuk mengajukan &amp; memantau surat, atau akun perangkat desa untuk membuka dasbor verifikasi.</p>
+
+    {{ if .ErrorMsg }}
+      <div class="alert alert-error mt-2" role="alert">{{ .ErrorMsg }}</div>
+    {{ end }}
+
+    <form method="post" action="/login" class="mt-2">
+      <input type="hidden" name="_csrf" value="{{ .CSRFToken }}" />
+      {{ if .Next }}<input type="hidden" name="next" value="{{ .Next }}" />{{ end }}
+
+      <div class="field">
+        <label for="loginEmail">Email <span class="req-star">*</span></label>
+        <input type="email" id="loginEmail" name="email" value="{{ .Email }}" required autocomplete="email" placeholder="contoh@simpur.demo" />
+      </div>
+
+      <div class="field">
+        <label for="loginPassword">Kata Sandi <span class="req-star">*</span></label>
+        <div class="password-row">
+          <input type="password" id="loginPassword" name="password" required autocomplete="current-password" placeholder="Masukkan kata sandi" />
+          <button type="button" class="btn btn-ghost btn-sm" data-toggle-password="loginPassword">Lihat</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block mt-1">Masuk</button>
+    </form>
+
+    <div class="divider"></div>
+    <p class="muted text-center">
+      Belum punya akun warga? <a href="/register"><strong>Daftar akun baru</strong></a>
+    </p>
+  </div>
+
+  {{ if and .DemoMode .DemoAccounts }}
+  <div class="demo-box">
+    <div class="kv-label">Quick-Fill Akun Demo Pengujian (DEMO_MODE=true)</div>
+    <p class="muted text-xs mt-1">Klik salah satu akun di bawah untuk mengisi email &amp; kata sandi secara otomatis, lalu tekan <strong>Masuk</strong>.</p>
+    {{ range .DemoAccounts }}
+      <button type="button" class="demo-btn" data-demo-email="{{ .Email }}" data-demo-password="{{ .Password }}">
+        <span>
+          <strong class="block text-sm">{{ .Label }}</strong>
+          <span class="muted text-xs">{{ .Email }} · {{ .Summary }}</span>
+        </span>
+        <span class="tag {{ if eq .Role "village_officer" }}tag-p0{{ else }}tag-p1{{ end }}">Isi</span>
+      </button>
+    {{ end }}
+  </div>
+  {{ end }}
+</div>
+{{ end }}
