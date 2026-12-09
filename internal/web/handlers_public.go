@@ -54,7 +54,7 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {
 		ActiveCount int
 		PrimaryCode string
 	}{
-		BaseView:    s.newBaseView(w, r, "Beranda — Simpur Melayani", "home"),
+		BaseView:    s.newBaseView(w, r, "Beranda - Simpur Melayani", "home"),
 		LetterTypes: types,
 		ActiveCount: activeCount,
 		PrimaryCode: primaryCode,
@@ -63,7 +63,7 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleAbout(w http.ResponseWriter, r *http.Request) {
-	s.render(w, http.StatusOK, "about.html", s.newBaseView(w, r, "Tentang Desa Simpur — Simpur Melayani", "about"))
+	s.render(w, http.StatusOK, "about.html", s.newBaseView(w, r, "Tentang Desa Simpur - Simpur Melayani", "about"))
 }
 
 // Detail Persyaratan Layanan (publik tanpa login — FR-02, FR-03, FR-05).
@@ -83,7 +83,7 @@ func (s *Server) handleServiceDetail(w http.ResponseWriter, r *http.Request) {
 		BaseView
 		LetterType domain.LetterType
 	}{
-		BaseView:   s.newBaseView(w, r, lt.Name+" — Persyaratan", "home"),
+		BaseView:   s.newBaseView(w, r, lt.Name+" - Persyaratan", "home"),
 		LetterType: *lt,
 	}
 	s.render(w, http.StatusOK, "service_detail.html", data)
@@ -111,7 +111,7 @@ func (s *Server) handlePublicTrack(w http.ResponseWriter, r *http.Request) {
 		Result   *domain.PublicTicketStatus
 		NotFound bool
 	}{
-		BaseView: s.newBaseView(w, r, "Lacak Status Tiket — Simpur Melayani", "track"),
+		BaseView: s.newBaseView(w, r, "Lacak Status Surat - Simpur Melayani", "track"),
 		Ticket:   ticket,
 		Result:   result,
 		NotFound: notFound,
@@ -190,7 +190,7 @@ func (s *Server) renderLogin(w http.ResponseWriter, r *http.Request, code int, e
 		ErrorMsg     string
 		DemoAccounts []storage.DemoAccountInfo
 	}{
-		BaseView:     s.newBaseView(w, r, "Masuk — Simpur Melayani", "login"),
+		BaseView:     s.newBaseView(w, r, "Masuk - Simpur Melayani", "login"),
 		Email:        email,
 		Next:         next,
 		ErrorMsg:     errMsg,
@@ -256,7 +256,7 @@ func (s *Server) renderRegister(w http.ResponseWriter, r *http.Request, code int
 		FieldErrors map[string]string
 		ErrorMsg    string
 	}{
-		BaseView:    s.newBaseView(w, r, "Daftar Akun Warga — Simpur Melayani", "register"),
+		BaseView:    s.newBaseView(w, r, "Daftar Akun Warga - Simpur Melayani", "register"),
 		Form:        in,
 		FieldErrors: errs,
 		ErrorMsg:    errMsg,

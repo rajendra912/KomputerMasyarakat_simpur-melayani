@@ -73,7 +73,7 @@
       <select name="jenis" aria-label="Filter jenis surat">
         <option value="ALL">Semua Jenis Surat</option>
         {{ range .LetterTypes }}
-          <option value="{{ .ID }}" {{ if eq $.Filter.LetterTypeID .ID }}selected{{ end }}>{{ .Code }} — {{ .Name }}</option>
+          <option value="{{ .ID }}" {{ if eq $.Filter.LetterTypeID .ID }}selected{{ end }}>{{ .Code }} - {{ .Name }}</option>
         {{ end }}
       </select>
       <select name="status" aria-label="Filter status">

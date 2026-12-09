@@ -48,7 +48,7 @@
         {{ range $lt.FormFields }}
           <div class="kv-item {{ if .FullWidth }}full{{ end }}">
             <div class="kv-label">{{ .Label }}</div>
-            <div class="kv-val">{{ or (mapGet $app.FormData .Key) "—" }}</div>
+            <div class="kv-val">{{ or (mapGet $app.FormData .Key) "-" }}</div>
           </div>
         {{ end }}
         <div class="kv-item full">
@@ -142,6 +142,9 @@
               name="target_status"
               value="Perlu Perbaikan"
               class="btn btn-warning btn-block"
+              data-require-field="vNote"
+              data-require-title="Catatan perbaikan belum diisi"
+              data-require-msg="Tuliskan alasan atau berkas yang perlu dilengkapi agar pemohon tahu bagian yang harus diperbaiki."
               data-confirm-title="Minta Perbaikan ke Warga?"
               data-confirm="Kembalikan {{ $app.ApplicationNumber }} ke warga dengan status Perlu Perbaikan? Pastikan catatan perbaikan sudah terisi."
             >Minta Perbaikan</button>
@@ -173,7 +176,14 @@
           <input type="hidden" name="_csrf" value="{{ .CSRFToken }}" />
           <input type="hidden" name="target_status" value="Siap Diambil" />
           <label class="check-row">
-            <input type="checkbox" name="signed_confirmed" value="1" required />
+            <input
+              type="checkbox"
+              name="signed_confirmed"
+              value="1"
+              required
+              data-validation-title="Konfirmasi pengesahan belum dicentang"
+              data-validation-msg="Centang pernyataan bahwa surat telah ditandatangani Kepala Desa atau pihak berwenang sebelum menandai siap diambil."
+            />
             <span>Surat telah ditandatangani Kepala Desa atau pihak berwenang dan tersedia di Balai Desa Simpur.</span>
           </label>
           <div class="field">

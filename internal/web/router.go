@@ -169,7 +169,7 @@ func (s *Server) renderError(w http.ResponseWriter, r *http.Request, statusCode 
 		Heading string
 		Message string
 	}{
-		BaseView: s.newBaseView(w, r, fmt.Sprintf("%d — %s", statusCode, heading), ""),
+		BaseView: s.newBaseView(w, r, fmt.Sprintf("%d - %s", statusCode, heading), ""),
 		Code:     statusCode,
 		Heading:  heading,
 		Message:  message,
@@ -195,19 +195,19 @@ func parseTemplates() (map[string]*template.Template, error) {
 		"allStatuses":     func() []string { return domain.AllStatuses },
 		"fmtDateTime": func(t time.Time) string {
 			if t.IsZero() {
-				return "—"
+				return "-"
 			}
 			return t.In(wibTZ).Format("02 Jan 2006, 15:04") + " WIB"
 		},
 		"fmtDateTimePtr": func(t *time.Time) string {
 			if t == nil || t.IsZero() {
-				return "—"
+				return "-"
 			}
 			return t.In(wibTZ).Format("02 Jan 2006, 15:04") + " WIB"
 		},
 		"fmtDate": func(t time.Time) string {
 			if t.IsZero() {
-				return "—"
+				return "-"
 			}
 			return t.In(wibTZ).Format("02 Jan 2006")
 		},

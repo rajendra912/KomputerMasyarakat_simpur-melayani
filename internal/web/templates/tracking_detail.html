@@ -58,7 +58,7 @@
         {{ range $lt.FormFields }}
           <div class="kv-item {{ if .FullWidth }}full{{ end }}">
             <div class="kv-label">{{ .Label }}</div>
-            <div class="kv-val">{{ or (mapGet $app.FormData .Key) "—" }}</div>
+            <div class="kv-val">{{ or (mapGet $app.FormData .Key) "-" }}</div>
           </div>
         {{ end }}
         <div class="kv-item full">

@@ -44,12 +44,12 @@
       <div class="field full">
         <label for="letterTypeSwitch">Jenis surat <span class="req-star">*</span></label>
         {{ if .IsEdit }}
-          <input type="text" id="letterTypeSwitch" value="{{ .LetterType.Code }} — {{ .LetterType.Name }}" disabled />
+          <input type="text" id="letterTypeSwitch" value="{{ .LetterType.Code }} - {{ .LetterType.Name }}" disabled />
         {{ else }}
           <select id="letterTypeSwitch" name="letter_code_view">
             {{ range .ActiveLetterTypes }}
               <option value="{{ .Code }}" {{ if eq .Code $.LetterType.Code }}selected{{ end }}>
-                {{ .Code }} — {{ .Name }}
+                {{ .Code }} - {{ .Name }}
               </option>
             {{ end }}
           </select>

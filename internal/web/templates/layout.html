@@ -12,13 +12,6 @@
 <body>
   <a class="skip-link btn btn-primary" href="#konten">Langsung ke isi halaman</a>
   {{ $useExampleCopy := or .IsApplicationPage (eq .ActiveNav "track" "home") }}
-  {{ if .DemoMode }}
-  <div class="demo-banner" role="region" aria-label="Pemberitahuan Lingkungan Uji">
-    <strong>Mode Uji</strong>
-    {{ if $useExampleCopy }}Gunakan data dan berkas contoh.{{ else }}Gunakan data dan berkas simulasi.{{ end }}
-    Hindari NIK dan dokumen pribadi asli.
-  </div>
-  {{ end }}
 
   <header class="navbar">
     <div class="nav-inner">
@@ -57,7 +50,14 @@
           <span class="user-chip {{ if .User.IsOfficer }}is-admin{{ end }}" title="{{ .User.Email }}">
             {{ if and $useExampleCopy .User.IsDemo }}{{ applicationCopy .User.FullName }}{{ else }}{{ .User.FullName }}{{ end }} · {{ .User.RoleLabel }}
           </span>
-          <form method="post" action="/logout" class="inline-form">
+          <form
+            method="post"
+            action="/logout"
+            class="inline-form"
+            data-confirm-title="Keluar dari akun?"
+            data-confirm="Sesi Anda akan diakhiri. Anda perlu masuk kembali untuk mengakses layanan akun."
+            data-confirm-ok="Ya, Keluar"
+          >
             <input type="hidden" name="_csrf" value="{{ .CSRFToken }}" />
             <button type="submit" class="btn btn-ghost btn-sm">Keluar</button>
           </form>
@@ -81,7 +81,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <div><strong>Simpur Melayani</strong> — Sistem Informasi Pelayanan Administrasi Surat Desa Simpur, Kec. Belik, Kab. Pemalang.</div>
+      <div><strong>Simpur Melayani</strong> - Sistem Informasi Pelayanan Administrasi Surat Desa Simpur, Kec. Belik, Kab. Pemalang.</div>
       <div>S1 Teknik Informatika FMIPA UNNES ({{ .CurrentYear }})</div>
     </div>
   </footer>
@@ -94,6 +94,24 @@
       <div class="modal-ft">
         <button type="button" class="btn btn-ghost btn-sm" id="confirmModalCancel">Batal</button>
         <button type="button" class="btn btn-primary btn-sm" id="confirmModalOk">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog Peringatan Validasi (pengganti tooltip bawaan browser) -->
+  <div class="modal-backdrop" id="alertModal" role="alertdialog" aria-modal="true" aria-labelledby="alertModalTitle" aria-describedby="alertModalMsg" aria-hidden="true">
+    <div class="modal-box modal-box-warn">
+      <div class="modal-hd modal-hd-icon">
+        <svg class="modal-warn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9.5" />
+          <path d="M12 8v4.5" />
+          <path d="M12 16h.01" />
+        </svg>
+        <span id="alertModalTitle">Periksa kembali formulir</span>
+      </div>
+      <div class="modal-bd" id="alertModalMsg">Lengkapi bagian yang diperlukan sebelum melanjutkan.</div>
+      <div class="modal-ft">
+        <button type="button" class="btn btn-primary btn-sm" id="alertModalOk">Mengerti</button>
       </div>
     </div>
   </div>

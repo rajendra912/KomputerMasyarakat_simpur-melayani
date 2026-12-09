@@ -27,21 +27,21 @@ type DemoAccountInfo struct {
 // DefaultDemoAccounts daftar akun simulasi sesuai PRD Bab 19 (2 warga + 1 perangkat desa).
 var DefaultDemoAccounts = []DemoAccountInfo{
 	{
-		Label:    "Warga Simulasi 01 (Siti Contoh)",
+		Label:    "Warga 01",
 		Email:    "warga1@simpur.demo",
 		Password: "WargaDemo123!",
 		Role:     domain.RoleResident,
 		Summary:  "4 pengajuan (Selesai, Siap Diambil, Perlu Perbaikan, Diajukan)",
 	},
 	{
-		Label:    "Warga Simulasi 02 (Budi Contoh)",
+		Label:    "Warga 02",
 		Email:    "warga2@simpur.demo",
 		Password: "WargaDemo123!",
 		Role:     domain.RoleResident,
-		Summary:  "2 pengajuan (Diproses, Terverifikasi) — uji isolasi AC-14",
+		Summary:  "2 pengajuan (Diproses, Terverifikasi)",
 	},
 	{
-		Label:    "Perangkat Desa (Admin Demo)",
+		Label:    "Admin",
 		Email:    "perangkat@simpur.demo",
 		Password: "AdminDemo123!",
 		Role:     domain.RoleVillageOfficer,
@@ -132,9 +132,9 @@ func seedAll(ctx context.Context, db *sql.DB, uploadDir, keepSessionID string) e
 	seedUsers := []struct {
 		id, email, fullName, hash, role, area, createdAt string
 	}{
-		{"usr-warga-1", "warga1@simpur.demo", "Warga Simulasi 01 (Siti Contoh)", wargaHash, domain.RoleResident, "RW 01 — Data Simulasi", "2026-12-01T01:00:00Z"},
-		{"usr-warga-2", "warga2@simpur.demo", "Warga Simulasi 02 (Budi Contoh)", wargaHash, domain.RoleResident, "RW 03 — Data Simulasi", "2026-12-01T01:05:00Z"},
-		{"usr-admin-1", "perangkat@simpur.demo", "Perangkat Desa (Admin Demo)", adminHash, domain.RoleVillageOfficer, "Kasi Pelayanan — Data Simulasi", "2026-12-01T00:30:00Z"},
+		{"usr-warga-1", "warga1@simpur.demo", "Warga 01", wargaHash, domain.RoleResident, "RW 01", "2026-12-01T01:00:00Z"},
+		{"usr-warga-2", "warga2@simpur.demo", "Warga 02", wargaHash, domain.RoleResident, "RW 03", "2026-12-01T01:05:00Z"},
+		{"usr-admin-1", "perangkat@simpur.demo", "Admin", adminHash, domain.RoleVillageOfficer, "Kasi Pelayanan", "2026-12-01T00:30:00Z"},
 	}
 	// Hapus akun non-demo jika melakukan reset.
 	if _, err := tx.ExecContext(ctx, `DELETE FROM users WHERE id NOT IN ('usr-warga-1', 'usr-warga-2', 'usr-admin-1')`); err != nil {
@@ -188,12 +188,12 @@ func seedAll(ctx context.Context, db *sql.DB, uploadDir, keepSessionID string) e
 	apps := []seedApp{
 		{
 			id: "app-001", num: "SM-2026-001", userID: "usr-warga-1", ltID: "lt-sku",
-			applicant: "Warga Simulasi 01 (Siti Contoh)",
+			applicant: "Warga 01",
 			purpose:   "Kelengkapan administrasi pembaruan data usaha mikro (data simulasi).",
 			status:    domain.StatusSelesai,
 			submitted: "2026-12-02T02:10:00Z", updated: "2026-12-04T03:30:00Z", completed: "2026-12-04T03:30:00Z",
 			formData: map[string]string{
-				"applicant_name":    "Warga Simulasi 01 (Siti Contoh)",
+				"applicant_name":    "Warga 01",
 				"business_name":     "Warung Sembako Harapan (Simulasi)",
 				"business_type":     "Perdagangan kebutuhan pokok rumahan",
 				"business_location": "Wilayah RW 01, Desa Simpur, Kec. Belik (lokasi simulasi)",
@@ -201,12 +201,12 @@ func seedAll(ctx context.Context, db *sql.DB, uploadDir, keepSessionID string) e
 		},
 		{
 			id: "app-002", num: "SM-2026-002", userID: "usr-warga-1", ltID: "lt-sku",
-			applicant: "Warga Simulasi 01 (Siti Contoh)",
+			applicant: "Warga 01",
 			purpose:   "Persyaratan pengajuan dukungan kemitraan pemasaran produk lokal (data simulasi).",
 			status:    domain.StatusSiapDiambil,
 			submitted: "2026-12-05T01:45:00Z", updated: "2026-12-07T07:20:00Z",
 			formData: map[string]string{
-				"applicant_name":    "Warga Simulasi 01 (Siti Contoh)",
+				"applicant_name":    "Warga 01",
 				"business_name":     "Olahan Nanas Madu Simulasi",
 				"business_type":     "Pengolahan makanan ringan UMKM",
 				"business_location": "Wilayah RW 01, Desa Simpur, Kec. Belik (lokasi simulasi)",
@@ -214,13 +214,13 @@ func seedAll(ctx context.Context, db *sql.DB, uploadDir, keepSessionID string) e
 		},
 		{
 			id: "app-003", num: "SM-2026-003", userID: "usr-warga-1", ltID: "lt-sku",
-			applicant: "Warga Simulasi 01 (Siti Contoh)",
+			applicant: "Warga 01",
 			purpose:   "Keperluan administrasi kelompok tani (data simulasi).",
 			status:    domain.StatusPerluPerbaikan,
 			corrNote:  "Mohon perjelas jenis usaha (misal: budidaya/pengepul hasil kebun) dan lengkapi keterangan wilayah RW pada lokasi usaha, lalu kirim ulang.",
 			submitted: "2026-12-06T06:15:00Z", updated: "2026-12-07T02:05:00Z",
 			formData: map[string]string{
-				"applicant_name":    "Warga Simulasi 01 (Siti Contoh)",
+				"applicant_name":    "Warga 01",
 				"business_name":     "Usaha Kebun Mandiri (Simulasi)",
 				"business_type":     "Pertanian",
 				"business_location": "Desa Simpur (belum mencantumkan RW)",
@@ -228,12 +228,12 @@ func seedAll(ctx context.Context, db *sql.DB, uploadDir, keepSessionID string) e
 		},
 		{
 			id: "app-004", num: "SM-2026-004", userID: "usr-warga-1", ltID: "lt-skd",
-			applicant: "Warga Simulasi 01 (Siti Contoh)",
+			applicant: "Warga 01",
 			purpose:   "Kelengkapan administrasi lamaran pekerjaan (data simulasi).",
 			status:    domain.StatusDiajukan,
 			submitted: "2026-12-08T03:12:00Z", updated: "2026-12-08T03:12:00Z",
 			formData: map[string]string{
-				"applicant_name":   "Warga Simulasi 01 (Siti Contoh)",
+				"applicant_name":   "Warga 01",
 				"residence_status": "Penduduk Tetap (Simulasi)",
 				"duration_stay":    "8 tahun",
 				"wilayah":          "RW 01 (Simulasi)",
@@ -242,12 +242,12 @@ func seedAll(ctx context.Context, db *sql.DB, uploadDir, keepSessionID string) e
 		},
 		{
 			id: "app-005", num: "SM-2026-005", userID: "usr-warga-2", ltID: "lt-sktm",
-			applicant: "Warga Simulasi 02 (Budi Contoh)",
+			applicant: "Warga 02",
 			purpose:   "Pengajuan keringanan biaya pendidikan sekolah (data simulasi).",
 			status:    domain.StatusDiproses,
 			submitted: "2026-12-06T03:00:00Z", updated: "2026-12-08T01:40:00Z",
 			formData: map[string]string{
-				"applicant_name": "Warga Simulasi 02 (Budi Contoh)",
+				"applicant_name": "Warga 02",
 				"wilayah":        "RW 03 / Dukuh Krikil (Simulasi)",
 				"dependents":     "3",
 				"income_bracket": "Rp1.000.000 – Rp2.000.000 (simulasi)",
@@ -255,13 +255,13 @@ func seedAll(ctx context.Context, db *sql.DB, uploadDir, keepSessionID string) e
 		},
 		{
 			id: "app-006", num: "SM-2026-006", userID: "usr-warga-2", ltID: "lt-spn",
-			applicant: "Warga Simulasi 02 (Budi Contoh)",
+			applicant: "Warga 02",
 			purpose:   "Berkas pengantar pendaftaran pernikahan ke KUA Kecamatan Belik (data simulasi).",
 			status:    domain.StatusTerverifikasi,
 			submitted: "2026-12-07T04:25:00Z", updated: "2026-12-08T02:15:00Z",
 			formData: map[string]string{
-				"applicant_name":  "Warga Simulasi 02 (Budi Contoh)",
-				"partner_name":    "Warga Simulasi 05 (Ani Contoh)",
+				"applicant_name":  "Warga 02",
+				"partner_name":    "Warga 05",
 				"marital_status":  "Belum Menikah",
 				"kua_destination": "KUA Kecamatan Belik",
 			},
@@ -397,7 +397,7 @@ func defaultLetterTypes() []domain.LetterType {
 				"Informasi lokasi usaha di Desa Simpur",
 			},
 			FormFields: []domain.FormFieldDef{
-				{Key: "applicant_name", Label: "Nama pemohon", Type: "text", Required: true, Placeholder: "Contoh: Warga Simulasi 01"},
+				{Key: "applicant_name", Label: "Nama pemohon", Type: "text", Required: true, Placeholder: "Contoh: Warga 01"},
 				{Key: "business_name", Label: "Nama usaha", Type: "text", Required: true, Placeholder: "Contoh: Warung Nanas Simulasi"},
 				{Key: "business_type", Label: "Jenis usaha", Type: "text", Required: true, Placeholder: "Contoh: Pengolahan hasil kebun / sembako", FullWidth: true},
 				{Key: "business_location", Label: "Lokasi usaha", Type: "textarea", Required: true, Placeholder: "Contoh: Wilayah RW 01, Desa Simpur, Kec. Belik (simulasi)", FullWidth: true},
@@ -425,7 +425,7 @@ func defaultLetterTypes() []domain.LetterType {
 				"Keterangan keperluan penggunaan surat",
 			},
 			FormFields: []domain.FormFieldDef{
-				{Key: "applicant_name", Label: "Nama pemohon", Type: "text", Required: true, Placeholder: "Contoh: Warga Simulasi 02"},
+				{Key: "applicant_name", Label: "Nama pemohon", Type: "text", Required: true, Placeholder: "Contoh: Warga 02"},
 				{Key: "wilayah", Label: "Wilayah RW", Type: "select", Required: true, Options: []string{"RW 01 (Simulasi)", "RW 02 (Simulasi)", "RW 03 / Dukuh Krikil (Simulasi)"}},
 				{Key: "dependents", Label: "Jumlah tanggungan keluarga", Type: "number", Required: true, Placeholder: "Contoh: 3"},
 				{Key: "income_bracket", Label: "Kategori penghasilan bulanan", Type: "select", Required: true, Options: []string{"Di bawah Rp1.000.000 (simulasi)", "Rp1.000.000 – Rp2.000.000 (simulasi)", "Lainnya / tidak tetap (simulasi)"}},
@@ -453,7 +453,7 @@ func defaultLetterTypes() []domain.LetterType {
 				"Keterangan status dan lama tinggal di Desa Simpur",
 			},
 			FormFields: []domain.FormFieldDef{
-				{Key: "applicant_name", Label: "Nama pemohon", Type: "text", Required: true, Placeholder: "Contoh: Warga Simulasi 01"},
+				{Key: "applicant_name", Label: "Nama pemohon", Type: "text", Required: true, Placeholder: "Contoh: Warga 01"},
 				{Key: "residence_status", Label: "Status tinggal", Type: "select", Required: true, Options: []string{"Penduduk Tetap (Simulasi)", "Tinggal Sementara (Simulasi)"}},
 				{Key: "duration_stay", Label: "Lama tinggal", Type: "text", Required: true, Placeholder: "Contoh: 5 tahun"},
 				{Key: "wilayah", Label: "Wilayah RW", Type: "select", Required: true, Options: []string{"RW 01 (Simulasi)", "RW 02 (Simulasi)", "RW 03 / Dukuh Krikil (Simulasi)"}},
@@ -482,7 +482,7 @@ func defaultLetterTypes() []domain.LetterType {
 				"Informasi rencana KUA tujuan",
 			},
 			FormFields: []domain.FormFieldDef{
-				{Key: "applicant_name", Label: "Nama pemohon", Type: "text", Required: true, Placeholder: "Contoh: Warga Simulasi 02"},
+				{Key: "applicant_name", Label: "Nama pemohon", Type: "text", Required: true, Placeholder: "Contoh: Warga 02"},
 				{Key: "partner_name", Label: "Nama calon pasangan", Type: "text", Required: true, Placeholder: "Contoh: Calon Pasangan Simulasi"},
 				{Key: "marital_status", Label: "Status sebelumnya", Type: "select", Required: true, Options: []string{"Belum Menikah", "Cerai Hidup", "Cerai Mati"}},
 				{Key: "kua_destination", Label: "KUA tujuan", Type: "text", Required: true, Placeholder: "Contoh: KUA Kecamatan Belik"},

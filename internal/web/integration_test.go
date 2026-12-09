@@ -170,25 +170,25 @@ func TestPublicAboutPage(t *testing.T) {
 func TestPublicServicePagesUseExampleCopy(t *testing.T) {
 	ts, _ := setupTestServer(t)
 	guest := newClient(t, ts)
-	for _, path := range []string{"/", "/layanan/SKU", "/layanan/SKD", "/layanan/SKTM", "/layanan/SPN"} {
+	for _, path := range []string{"/", "/tentang", "/lacak", "/login", "/register", "/layanan/SKU", "/layanan/SKD", "/layanan/SKTM", "/layanan/SPN"} {
 		t.Run(path, func(t *testing.T) {
 			code, body, _ := getBody(t, guest, ts.URL+path)
 			if code != http.StatusOK {
 				t.Fatalf("status %d", code)
 			}
-			if strings.Contains(strings.ToLower(body), "simulasi") {
-				t.Error("masih memuat kata simulasi")
+			if strings.Contains(body, "\u2014") {
+				t.Error("halaman masih memuat em-dash (—)")
 			}
-			for _, want := range []string{"Mode Uji", "Gunakan data dan berkas contoh."} {
-				if !strings.Contains(body, want) {
-					t.Errorf("halaman belum memuat %q", want)
+			if strings.Contains(body, "demo-banner") || strings.Contains(body, "Mode Uji") {
+				t.Error("banner Mode Uji seharusnya sudah dihapus")
+			}
+			if path == "/" || strings.HasPrefix(path, "/layanan/") {
+				if strings.Contains(strings.ToLower(body), "simulasi") {
+					t.Error("masih memuat kata simulasi")
 				}
 			}
-			if path != "/" && !strings.Contains(body, "Daftar Persyaratan") {
+			if strings.HasPrefix(path, "/layanan/") && !strings.Contains(body, "Daftar Persyaratan") {
 				t.Error("detail layanan belum memuat daftar persyaratan")
-			}
-			if strings.Contains(body, "Contoh persyaratan.") || strings.Contains(body, "Konfirmasikan syarat resmi ke perangkat desa.") {
-				t.Error("detail layanan masih memuat pemberitahuan persyaratan lama")
 			}
 		})
 	}
@@ -218,7 +218,7 @@ func TestEndToEndAcceptanceAndSecurity(t *testing.T) {
 	if code != 200 || !strings.Contains(body, "Perlu Perbaikan") {
 		t.Fatalf("pelacakan publik gagal: %d", code)
 	}
-	if strings.Contains(body, "Siti Contoh") || strings.Contains(body, "kelompok tani") {
+	if strings.Contains(body, "Warga 01") || strings.Contains(body, "Siti Contoh") || strings.Contains(body, "kelompok tani") {
 		t.Fatalf("pelacakan publik membocorkan data pribadi!")
 	}
 

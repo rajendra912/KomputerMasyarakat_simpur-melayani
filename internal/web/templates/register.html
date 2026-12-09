@@ -18,7 +18,7 @@
 
       <div class="field {{ if mapGet .FieldErrors "full_name" }}has-error{{ end }}">
         <label for="regName">Nama Lengkap <span class="req-star">*</span></label>
-        <input type="text" id="regName" name="full_name" value="{{ .Form.FullName }}" required autocomplete="name" placeholder="Contoh: Warga Simulasi 03" />
+        <input type="text" id="regName" name="full_name" value="{{ .Form.FullName }}" required autocomplete="name" placeholder="Contoh: Warga 03" />
         {{ if mapGet .FieldErrors "full_name" }}<div class="field-error">{{ mapGet .FieldErrors "full_name" }}</div>{{ end }}
       </div>
 

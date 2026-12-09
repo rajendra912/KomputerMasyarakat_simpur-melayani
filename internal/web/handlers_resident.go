@@ -55,7 +55,7 @@ func (s *Server) handleNewApplicationPage(w http.ResponseWriter, r *http.Request
 	}
 
 	s.render(w, http.StatusOK, "application_form.html", applicationFormView{
-		BaseView:          s.newBaseView(w, r, "Ajukan "+lt.Name+" — Simpur Melayani", "apply"),
+		BaseView:          s.newBaseView(w, r, "Ajukan "+lt.Name+" - Simpur Melayani", "apply"),
 		IsEdit:            false,
 		LetterType:        *lt,
 		ActiveLetterTypes: activeTypes,
@@ -82,7 +82,7 @@ func (s *Server) handleNewApplicationSubmit(w http.ResponseWriter, r *http.Reque
 	if len(uploadErrs) > 0 {
 		activeTypes, _ := s.appSvc.ListLetterTypes(r.Context(), true)
 		s.render(w, http.StatusUnprocessableEntity, "application_form.html", applicationFormView{
-			BaseView:          s.newBaseView(w, r, "Ajukan "+lt.Name+" — Simpur Melayani", "apply"),
+			BaseView:          s.newBaseView(w, r, "Ajukan "+lt.Name+" - Simpur Melayani", "apply"),
 			IsEdit:            false,
 			LetterType:        *lt,
 			ActiveLetterTypes: activeTypes,
@@ -100,7 +100,7 @@ func (s *Server) handleNewApplicationSubmit(w http.ResponseWriter, r *http.Reque
 		if errors.Is(err, domain.ErrValidation) && fieldErrs != nil {
 			activeTypes, _ := s.appSvc.ListLetterTypes(r.Context(), true)
 			s.render(w, http.StatusUnprocessableEntity, "application_form.html", applicationFormView{
-				BaseView:          s.newBaseView(w, r, "Ajukan "+lt.Name+" — Simpur Melayani", "apply"),
+				BaseView:          s.newBaseView(w, r, "Ajukan "+lt.Name+" - Simpur Melayani", "apply"),
 				IsEdit:            false,
 				LetterType:        *lt,
 				ActiveLetterTypes: activeTypes,
@@ -142,7 +142,7 @@ func (s *Server) handleEditApplicationPage(w http.ResponseWriter, r *http.Reques
 	}
 
 	s.render(w, http.StatusOK, "application_form.html", applicationFormView{
-		BaseView:            s.newBaseView(w, r, "Perbaiki "+detail.Application.ApplicationNumber+" — Simpur Melayani", "tracking"),
+		BaseView:            s.newBaseView(w, r, "Perbaiki "+detail.Application.ApplicationNumber+" - Simpur Melayani", "tracking"),
 		IsEdit:              true,
 		LetterType:          detail.LetterType,
 		EditingApp:          &detail.Application,
@@ -239,7 +239,7 @@ func (s *Server) handleResidentTracking(w http.ResponseWriter, r *http.Request) 
 		StatusFilter string
 		Query        string
 	}{
-		BaseView:     s.newBaseView(w, r, "Riwayat Pengajuan Saya — Simpur Melayani", "tracking"),
+		BaseView:     s.newBaseView(w, r, "Riwayat Pengajuan - Simpur Melayani", "tracking"),
 		Applications: apps,
 		Stats:        stats,
 		StatusFilter: statusFilter,
@@ -271,7 +271,7 @@ func (s *Server) handleResidentDetail(w http.ResponseWriter, r *http.Request) {
 		BaseView
 		Detail *service.ApplicationDetail
 	}{
-		BaseView: s.newBaseView(w, r, detail.Application.ApplicationNumber+" — Detail Pengajuan", "tracking"),
+		BaseView: s.newBaseView(w, r, detail.Application.ApplicationNumber+" - Detail Pengajuan", "tracking"),
 		Detail:   detail,
 	}
 	s.render(w, http.StatusOK, "tracking_detail.html", data)

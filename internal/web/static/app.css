@@ -506,19 +506,46 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
 .muted { color: var(--text-secondary); font-size: 13px; }
 .divider { height: 1px; background: var(--border); margin: 12px 0; }
 
-/* Modal Konfirmasi (accessible) */
+/* Modal Konfirmasi & Peringatan Validasi (accessible, selaras tema desa) */
 .modal-backdrop {
-  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+  position: fixed; inset: 0; background: rgba(24, 58, 43, 0.38);
   display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90;
 }
 .modal-backdrop.open { display: flex; }
 .modal-box {
-  background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg);
-  width: 100%; max-width: 440px; overflow: hidden; box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius);
+  width: 100%; max-width: 420px; overflow: hidden; box-shadow: 0 12px 32px rgba(24, 58, 43, 0.16);
 }
-.modal-hd { padding: 16px 20px; border-bottom: 1px solid var(--border); font-family: var(--font-heading); font-size: 16.5px; font-weight: 800; }
-.modal-bd { padding: 16px 20px; font-size: 14px; color: var(--text-primary); line-height: 1.55; }
-.modal-ft { padding: 12px 20px; border-top: 1px solid var(--border); background: #F8FAFC; display: flex; justify-content: flex-end; gap: 8px; }
+.modal-box-warn { border-top: 3px solid var(--warning); max-width: 400px; }
+.modal-hd {
+  padding: 16px 20px 12px; border-bottom: 1px solid var(--border);
+  font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: var(--text-primary);
+}
+.modal-box-warn .modal-hd { border-bottom: 0; padding-bottom: 6px; }
+.modal-hd-icon { display: flex; align-items: flex-start; gap: 10px; line-height: 1.35; }
+.modal-warn-icon { color: #B45309; flex-shrink: 0; margin-top: 1px; }
+.modal-bd { padding: 14px 20px 18px; font-size: 14px; color: #334155; line-height: 1.55; }
+.modal-box-warn .modal-bd { padding-top: 2px; padding-left: 50px; }
+.modal-ft {
+  padding: 12px 20px; border-top: 1px solid var(--border); background: var(--bg);
+  display: flex; justify-content: flex-end; gap: 8px;
+}
+
+/* Sorotan lembut saat validasi form kustom menahan submit */
+.check-row.is-invalid {
+  border-color: #B45309;
+  background: #FFFBEB;
+  color: #78350F;
+}
+.field.is-invalid input,
+.field.is-invalid select,
+.field.is-invalid textarea,
+input.is-invalid,
+select.is-invalid,
+textarea.is-invalid {
+  border-color: #B45309;
+  box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12);
+}
 
 /* Footer */
 .site-footer {

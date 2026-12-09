@@ -23,7 +23,7 @@
     <h2>Berkas yang Perlu Diunggah</h2>
     <ul class="req-list mt-1">
       {{ range .LetterType.AttachmentSlots }}
-        <li>{{ applicationCopy .RequirementName }} — <strong>{{ if .Required }}Wajib{{ else }}Opsional{{ end }}</strong> (PDF, JPG, atau PNG, maks. {{ $.MaxUploadMB }} MB)</li>
+        <li>{{ applicationCopy .RequirementName }} ({{ if .Required }}<strong>Wajib</strong>{{ else }}Opsional{{ end }}, PDF/JPG/PNG maks. {{ $.MaxUploadMB }} MB)</li>
       {{ end }}
     </ul>
   </div>

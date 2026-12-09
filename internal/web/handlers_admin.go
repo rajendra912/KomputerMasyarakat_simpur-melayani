@@ -44,7 +44,7 @@ func (s *Server) handleAdminDashboard(w http.ResponseWriter, r *http.Request) {
 		Filter       domain.ApplicationFilter
 		AdminNav     string
 	}{
-		BaseView:     s.newBaseView(w, r, "Dasbor Perangkat Desa — Simpur Melayani", "admin"),
+		BaseView:     s.newBaseView(w, r, "Dasbor Perangkat Desa - Simpur Melayani", "admin"),
 		Applications: apps,
 		Stats:        stats,
 		LetterTypes:  types,
@@ -84,7 +84,7 @@ func (s *Server) handleAdminVerifyPage(w http.ResponseWriter, r *http.Request) {
 		Detail      *service.ApplicationDetail
 		NextSummary string
 	}{
-		BaseView:    s.newBaseView(w, r, "Verifikasi "+detail.Application.ApplicationNumber+" — Simpur Melayani", "admin"),
+		BaseView:    s.newBaseView(w, r, "Verifikasi "+detail.Application.ApplicationNumber+" - Simpur Melayani", "admin"),
 		Detail:      detail,
 		NextSummary: strings.Join(nextSummary, " / "),
 	}
@@ -154,7 +154,7 @@ func (s *Server) handleAdminServicesPage(w http.ResponseWriter, r *http.Request)
 		LetterTypes []domain.LetterType
 		AdminNav    string
 	}{
-		BaseView:    s.newBaseView(w, r, "Kelola Persyaratan Layanan — Simpur Melayani", "admin"),
+		BaseView:    s.newBaseView(w, r, "Kelola Persyaratan Layanan - Simpur Melayani", "admin"),
 		LetterTypes: types,
 		AdminNav:    "services",
 	}
