@@ -12,15 +12,15 @@
     </div>
     {{ if .DemoMode }}
     <div class="sidebar-divider"></div>
-    <div class="sidebar-title">Alat Uji (DEMO_MODE)</div>
+    <div class="sidebar-title">Data Simulasi</div>
     <form
       method="post"
       action="/admin/demo/reset"
-      data-confirm-title="Reset Data Simulasi?"
-      data-confirm="Semua pengajuan baru, file unggahan uji, dan ubahan persyaratan akan dikembalikan ke 6 data awal beserta berkas PDF contoh. Sesi Anda tetap aktif. Lanjutkan?"
+      data-confirm-title="Atur Ulang Data Simulasi?"
+      data-confirm="Pengajuan baru dan berkas unggahan akan dihapus. Persyaratan dan pengajuan akan dikembalikan ke data simulasi awal. Lanjutkan?"
     >
       <input type="hidden" name="_csrf" value="{{ .CSRFToken }}" />
-      <button type="submit" class="sidebar-link text-danger">Reset Data Awal</button>
+      <button type="submit" class="sidebar-link text-danger">Atur Ulang Data Simulasi</button>
     </form>
     {{ end }}
   </aside>
@@ -28,18 +28,17 @@
   <div class="min-w-0">
     <div class="page-head">
       <div>
-        <div class="eyebrow">Layar 04 · Dasbor Perangkat Desa</div>
-        <h1>Pengelolaan Permohonan Surat</h1>
-        <p>Statistik dihitung dinamis dari database SQLite. Klik kartu status untuk memfilter tabel.</p>
+        <h1>Daftar Pengajuan Surat</h1>
+        <p>Pilih status untuk menyaring daftar pengajuan.</p>
       </div>
       <a class="btn btn-outline" href="/admin/export.csv?status={{ .Filter.Status | urlquery }}&jenis={{ .Filter.LetterTypeID | urlquery }}&q={{ .Filter.Query | urlquery }}">
         Ekspor CSV ({{ len .Applications }})
       </a>
     </div>
 
-    <div class="stats-grid" role="group" aria-label="Ringkasan statistik status">
-      <a class="stat-card s-total {{ if eq .Filter.Status "ALL" }}active{{ end }}" href="/admin">
-        <div class="stat-label">Total</div>
+    <div class="stats-grid" role="group" aria-label="Filter menurut status pengajuan">
+      <a class="stat-card s-total {{ if eq .Filter.Status "ALL" }}active{{ end }}" href="/admin" {{ if eq .Filter.Status "ALL" }}aria-current="true"{{ end }}>
+        <div class="stat-label">Semua</div>
         <div class="stat-val">{{ .Stats.Total }}</div>
       </a>
       <a class="stat-card s-diajukan {{ if eq .Filter.Status "Diajukan" }}active{{ end }}" href="/admin?status=Diajukan">
@@ -92,7 +91,6 @@
     {{ if eq .Stats.Total 0 }}
       <div class="empty-state">
         <h3>Belum Terdapat Pengajuan Surat</h3>
-        <p>Database permohonan saat ini kosong.</p>
       </div>
     {{ else if eq (len .Applications) 0 }}
       <div class="empty-state">
@@ -101,7 +99,8 @@
         <a class="btn btn-outline" href="/admin">Reset Filter</a>
       </div>
     {{ else }}
-      <div class="table-wrap">
+      <p class="table-hint muted text-xs">Geser tabel ke samping untuk melihat kolom dan tombol detail.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Tabel daftar pengajuan surat">
         <table class="data-table">
           <thead>
             <tr>
@@ -127,7 +126,7 @@
               </td>
               <td class="text-xs muted nowrap">
                 {{ fmtDate .SubmittedAt }}<br />
-                Upd: {{ fmtDate .UpdatedAt }}
+                Diperbarui {{ fmtDate .UpdatedAt }}
               </td>
               <td><span class="status-badge {{ statusClass .Status }}"><span class="status-dot"></span>{{ .Status }}</span></td>
               <td><a class="btn btn-primary btn-sm" href="/admin/pengajuan/{{ .ID }}">Lihat Detail</a></td>

@@ -62,7 +62,7 @@ func (s *Server) handleAdminVerifyPage(w http.ResponseWriter, r *http.Request) {
 	detail, err := s.appSvc.GetApplicationDetail(r.Context(), officer, appID)
 	if err != nil {
 		if errors.Is(err, domain.ErrNotFound) {
-			s.renderError(w, r, http.StatusNotFound, "Pengajuan Tidak Ditemukan", "Permohonan dengan ID tersebut tidak ada di database.")
+			s.renderError(w, r, http.StatusNotFound, "Pengajuan Tidak Ditemukan", "Pengajuan yang diminta tidak ditemukan.")
 			return
 		}
 		s.renderError(w, r, http.StatusInternalServerError, "Gagal Memuat Detail", "Terjadi kesalahan saat membaca permohonan.")

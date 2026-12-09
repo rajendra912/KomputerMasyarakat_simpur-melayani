@@ -223,7 +223,7 @@ func (s *Server) authAndCSRFMiddleware(next http.Handler) http.Handler {
 		// Validasi CSRF pada semua method pengubah state.
 		if isStateChanging(r.Method) {
 			if !s.isSameOrigin(r) {
-				s.renderError(w, r, http.StatusForbidden, "Permintaan Ditolak (CSRF)", "Asal permintaan tidak cocok dengan domain aplikasi. Muat ulang halaman lalu coba kembali.")
+				s.renderError(w, r, http.StatusForbidden, "Permintaan Ditolak", "Buka kembali halaman Simpur Melayani lalu coba lagi.")
 				return
 			}
 
@@ -300,7 +300,7 @@ func (s *Server) requireResident(next http.HandlerFunc) http.HandlerFunc {
 	return s.requireAuth(func(w http.ResponseWriter, r *http.Request) {
 		u := currentUser(r)
 		if !u.IsResident() {
-			s.renderError(w, r, http.StatusForbidden, "Akses Khusus Warga", "Akun perangkat desa tidak memiliki hak mengajukan surat warga (sesuai matriks hak akses PRD Bab 6).")
+			s.renderError(w, r, http.StatusForbidden, "Akses Khusus Warga", "Gunakan akun warga untuk mengajukan surat.")
 			return
 		}
 		next(w, r)

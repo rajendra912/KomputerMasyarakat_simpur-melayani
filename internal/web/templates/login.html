@@ -1,9 +1,8 @@
 {{ define "content" }}
 <div class="auth-wrap">
   <div class="card">
-    <div class="eyebrow">Autentikasi Aman · Argon2id</div>
     <h1 class="auth-title">Masuk ke Simpur Melayani</h1>
-    <p class="muted mt-1">Gunakan akun warga untuk mengajukan &amp; memantau surat, atau akun perangkat desa untuk membuka dasbor verifikasi.</p>
+    <p class="muted mt-1">Gunakan akun warga atau akun perangkat desa Anda.</p>
 
     {{ if .ErrorMsg }}
       <div class="alert alert-error mt-2" role="alert">{{ .ErrorMsg }}</div>
@@ -37,13 +36,13 @@
 
   {{ if and .DemoMode .DemoAccounts }}
   <div class="demo-box">
-    <div class="kv-label">Quick-Fill Akun Demo Pengujian (DEMO_MODE=true)</div>
-    <p class="muted text-xs mt-1">Klik salah satu akun di bawah untuk mengisi email &amp; kata sandi secara otomatis, lalu tekan <strong>Masuk</strong>.</p>
+    <div class="kv-label">Akun Simulasi</div>
+    <p class="muted text-xs mt-1">Pilih akun, lalu tekan <strong>Masuk</strong>.</p>
     {{ range .DemoAccounts }}
       <button type="button" class="demo-btn" data-demo-email="{{ .Email }}" data-demo-password="{{ .Password }}">
         <span>
           <strong class="block text-sm">{{ .Label }}</strong>
-          <span class="muted text-xs">{{ .Email }} · {{ .Summary }}</span>
+          <span class="muted text-xs">{{ .Email }}</span>
         </span>
         <span class="tag {{ if eq .Role "village_officer" }}tag-p0{{ else }}tag-p1{{ end }}">Isi</span>
       </button>

@@ -174,7 +174,7 @@ func BuildStepper(currentStatus string) []StepperNode {
 			node.Sub = "Perlu Perbaikan"
 		case !isFix && activeIdx >= 0 && i < activeIdx:
 			node.State = "done"
-			node.Sub = "Selesai"
+			node.Sub = "Sudah dilalui"
 		case !isFix && i == activeIdx:
 			node.State = "current"
 			node.Sub = "Saat ini"

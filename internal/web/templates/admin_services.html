@@ -12,7 +12,6 @@
   <div class="min-w-0">
     <div class="page-head">
       <div>
-        <div class="eyebrow">Pengelolaan Layanan · FR-06</div>
         <h1>Kelola Informasi &amp; Persyaratan Surat</h1>
         <p>Perubahan yang disimpan di sini langsung memperbarui halaman Beranda, detail persyaratan publik, dan formulir warga.</p>
       </div>
@@ -25,7 +24,7 @@
         <input type="hidden" name="_csrf" value="{{ $.CSRFToken }}" />
         <div class="row-between mb-1">
           <div>
-            <span class="service-code">{{ .Code }} · {{ .PriorityLabel }}</span>
+            <span class="service-code">{{ .Code }}{{ if eq .Priority "P0" }} · Prioritas{{ end }}</span>
             <h2 class="service-title">{{ .Name }}</h2>
           </div>
           <span class="tag {{ if .IsActive }}tag-p0{{ else }}tag-off{{ end }}">{{ if .IsActive }}Aktif{{ else }}Nonaktif{{ end }}</span>

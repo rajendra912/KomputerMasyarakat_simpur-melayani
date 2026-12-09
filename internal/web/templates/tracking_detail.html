@@ -4,7 +4,6 @@
 
 <div class="page-head">
   <div>
-    <div class="eyebrow">Layar 03 · Detail &amp; Timeline Pengajuan</div>
     <div class="row-gap">
       <h1>{{ $app.ApplicationNumber }}</h1>
       <span class="status-badge {{ statusClass $app.Status }}"><span class="status-dot"></span>{{ $app.Status }}</span>
@@ -20,7 +19,7 @@
 </div>
 
 <div class="card mb-2">
-  <div class="kv-label">Progres Siklus Status (6 Tahap)</div>
+  <div class="kv-label">Tahapan Pengajuan</div>
   <p class="muted text-xs mt-1">{{ statusDesc $app.Status }}</p>
   <div class="stepper" aria-label="Tahapan status">
     {{ range stepper $app.Status }}
@@ -42,12 +41,12 @@
 </div>
 {{ else if eq $app.Status "Siap Diambil" }}
 <div class="alert alert-success">
-  <strong>Informasi Pengambilan Surat (FR-29):</strong><br />
+  <strong>Pengambilan Surat</strong><br />
   Surat telah disahkan oleh Kepala Desa / pihak berwenang dan <strong>siap diambil</strong> di Loket Pelayanan Balai Desa Simpur, Kec. Belik pada jam kerja (Senin–Jumat, 08.00–14.00 WIB). Tunjukkan nomor pengajuan <strong class="mono">{{ $app.ApplicationNumber }}</strong>.
 </div>
 {{ else if eq $app.Status "Selesai" }}
 <div class="alert alert-neutral">
-  <strong>Pelayanan Selesai:</strong> Surat fisik telah diserahkan pada <strong>{{ fmtDateTimePtr $app.CompletedAt }}</strong>. Pengajuan ini bersifat arsip dan tidak dapat diedit (BR-11 / AC-18).
+  Surat telah diserahkan pada <strong>{{ fmtDateTimePtr $app.CompletedAt }}</strong>.
 </div>
 {{ end }}
 
