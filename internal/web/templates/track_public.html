@@ -1,26 +1,30 @@
 {{ define "content" }}
+<div class="lookup-page">
 <div class="page-head">
   <div>
-    <div class="eyebrow">Pelacakan Publik · Minimisasi Data (UU PDP)</div>
-    <h1>Lacak Status Nomor Tiket</h1>
-    <p>Masukkan nomor pengajuan untuk memeriksa status terakhir secara cepat. Demi pelindungan data pribadi (UU No. 27/2022), halaman publik <strong>tidak menampilkan nama pemohon, alamat, keperluan, catatan, maupun berkas</strong>.</p>
+    <h1>Lacak Status Surat</h1>
+    <p>Masukkan nomor pengajuan untuk melihat status terakhir.</p>
   </div>
-  <a class="btn btn-ghost" href="/">← Beranda</a>
 </div>
 
-<form method="get" action="/lacak" class="toolbar">
-  <label for="ticketQuery" class="sr-only">Nomor Pengajuan</label>
-  <input type="text" id="ticketQuery" name="nomor" value="{{ .Ticket }}" placeholder="Masukkan nomor tiket (contoh: SM-2026-002)" required />
-  <button type="submit" class="btn btn-primary">Lacak Status</button>
+<div class="card mb-2">
+  <form method="get" action="/lacak" class="field mb-0">
+    <label for="ticketQuery">Nomor pengajuan</label>
+    <div class="lookup-controls">
+      <input type="text" id="ticketQuery" name="nomor" value="{{ .Ticket }}" placeholder="Contoh: SM-2026-002" required spellcheck="false" />
+      <button type="submit" class="btn btn-primary">Lacak Status</button>
+    </div>
+  </form>
   {{ if .DemoMode }}
-    <div class="row-gap">
-      <a class="btn btn-outline btn-sm" href="/lacak?nomor=SM-2026-001">001</a>
-      <a class="btn btn-outline btn-sm" href="/lacak?nomor=SM-2026-002">002</a>
-      <a class="btn btn-outline btn-sm" href="/lacak?nomor=SM-2026-003">003</a>
-      <a class="btn btn-outline btn-sm" href="/lacak?nomor=SM-2026-004">004</a>
+    <div class="row-gap lookup-demo">
+      <span>Nomor contoh:</span>
+      <a class="btn btn-ghost btn-sm" href="/lacak?nomor=SM-2026-001" aria-label="Lacak nomor contoh SM-2026-001">001</a>
+      <a class="btn btn-ghost btn-sm" href="/lacak?nomor=SM-2026-002" aria-label="Lacak nomor contoh SM-2026-002">002</a>
+      <a class="btn btn-ghost btn-sm" href="/lacak?nomor=SM-2026-003" aria-label="Lacak nomor contoh SM-2026-003">003</a>
+      <a class="btn btn-ghost btn-sm" href="/lacak?nomor=SM-2026-004" aria-label="Lacak nomor contoh SM-2026-004">004</a>
     </div>
   {{ end }}
-</form>
+</div>
 
 {{ if .Result }}
   <div class="card stack-md">
@@ -51,18 +55,14 @@
       </div>
     </div>
     <div class="alert alert-info mb-0">
-      Untuk melihat detail permohonan, catatan perbaikan, riwayat lengkap, atau mengunduh berkas, silakan <a href="/login"><strong>masuk menggunakan akun warga pemilik permohonan</strong></a>.
+      <a href="/login"><strong>Masuk ke akun Anda</strong></a> untuk melihat rincian pengajuan, catatan, dan berkas.
     </div>
   </div>
 {{ else if .NotFound }}
-  <div class="empty-state">
-    <h3>Nomor Tiket Tidak Ditemukan</h3>
-    <p>Nomor pengajuan <strong>{{ .Ticket }}</strong> tidak terdaftar di sistem. Pastikan penulisan format benar (contoh: <code>SM-2026-001</code>).</p>
-  </div>
-{{ else }}
-  <div class="empty-state">
-    <h3>Masukkan Nomor Pengajuan Anda</h3>
-    <p>Ketik nomor tiket pada kolom di atas untuk melihat tahapan proses surat secara mandiri tanpa login.</p>
+  <div class="alert alert-warning lookup-missing" role="status">
+    <h2>Nomor pengajuan tidak ditemukan</h2>
+    <p>Periksa kembali nomor <strong>{{ .Ticket }}</strong>. Contoh format: <code>SM-2026-001</code>.</p>
   </div>
 {{ end }}
+</div>
 {{ end }}

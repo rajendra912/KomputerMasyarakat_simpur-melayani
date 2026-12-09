@@ -62,6 +62,10 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {
 	s.render(w, http.StatusOK, "home.html", data)
 }
 
+func (s *Server) handleAbout(w http.ResponseWriter, r *http.Request) {
+	s.render(w, http.StatusOK, "about.html", s.newBaseView(w, r, "Tentang Desa Simpur — Simpur Melayani", "about"))
+}
+
 // Detail Persyaratan Layanan (publik tanpa login — FR-02, FR-03, FR-05).
 func (s *Server) handleServiceDetail(w http.ResponseWriter, r *http.Request) {
 	code := r.PathValue("code")

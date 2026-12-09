@@ -1,9 +1,7 @@
 {{ define "content" }}
 <div class="auth-wrap">
   <div class="card">
-    <div class="eyebrow">Pendaftaran Masyarakat</div>
     <h1 class="auth-title">Daftar Akun Warga Baru</h1>
-    <p class="muted mt-1">Kata sandi diamankan menggunakan hash <strong>Argon2id</strong>. Akun yang didaftarkan otomatis berperan sebagai <strong>Warga</strong>.</p>
 
     {{ if .ErrorMsg }}
       <div class="alert alert-error mt-2" role="alert">{{ .ErrorMsg }}</div>
@@ -11,7 +9,7 @@
 
     {{ if .DemoMode }}
       <div class="alert alert-warning mt-2 text-xs">
-        <strong>Catatan Mode Uji:</strong> Gunakan nama &amp; email simulasi, jangan menggunakan data kependudukan pribadi asli.
+        Gunakan nama dan email simulasi.
       </div>
     {{ end }}
 
@@ -19,7 +17,7 @@
       <input type="hidden" name="_csrf" value="{{ .CSRFToken }}" />
 
       <div class="field {{ if mapGet .FieldErrors "full_name" }}has-error{{ end }}">
-        <label for="regName">Nama Lengkap (Simulasi) <span class="req-star">*</span></label>
+        <label for="regName">Nama Lengkap <span class="req-star">*</span></label>
         <input type="text" id="regName" name="full_name" value="{{ .Form.FullName }}" required autocomplete="name" placeholder="Contoh: Warga Simulasi 03" />
         {{ if mapGet .FieldErrors "full_name" }}<div class="field-error">{{ mapGet .FieldErrors "full_name" }}</div>{{ end }}
       </div>

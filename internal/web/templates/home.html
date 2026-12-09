@@ -1,128 +1,78 @@
 {{ define "content" }}
 {{ if and .User .User.IsOfficer }}
 <div class="alert alert-info row-between">
-  <span>Anda sedang melihat <strong>pratinjau beranda masyarakat</strong> sebagai Perangkat Desa. Pengajuan surat dilakukan melalui akun warga.</span>
-  <a class="btn btn-primary btn-sm" href="/admin">Kembali ke Dasbor</a>
+  <span>Anda sedang melihat <strong>beranda warga</strong>. Pengajuan surat hanya dapat dilakukan dengan akun warga.</span>
+  <a class="btn btn-outline btn-sm" href="/admin">Kembali ke Dasbor</a>
 </div>
 {{ end }}
 
-<section class="hero" aria-labelledby="homeHeading">
-  <div class="hero-grid">
-    <div>
-      <span class="hero-pill">Desa Simpur · Kec. Belik, Kab. Pemalang</span>
-      <h1 id="homeHeading">Pelayanan Administrasi Surat Lebih Jelas, Cepat, dan Terpantau</h1>
-      <p>Lihat persyaratan surat sebelum datang ke Balai Desa, ajukan permohonan beserta dokumen secara daring, dan pantau perkembangan status surat Anda secara mandiri.</p>
-      <div class="hero-actions">
-        {{ if and .User .User.IsOfficer }}
-          <a class="btn btn-white btn-lg" href="/admin">Buka Dasbor Perangkat</a>
-        {{ else if and .User .User.IsResident }}
-          {{ if gt .ActiveCount 0 }}
-            <a class="btn btn-white btn-lg" href="/pengajuan/{{ .PrimaryCode }}">Ajukan {{ .PrimaryCode }} Sekarang</a>
-          {{ end }}
-          <a class="btn btn-white-outline btn-lg" href="/riwayat">Riwayat &amp; Status Saya</a>
-        {{ else }}
-          {{ if gt .ActiveCount 0 }}
-            <a class="btn btn-white btn-lg" href="/pengajuan/{{ .PrimaryCode }}">Ajukan {{ .PrimaryCode }} Sekarang</a>
-          {{ end }}
-          <a class="btn btn-white-outline btn-lg" href="/lacak">Lacak Nomor Tiket</a>
-        {{ end }}
-      </div>
-    </div>
-    <div class="hero-facts" aria-label="Ringkasan Profil Desa Simpur">
-      <div class="hero-fact">
-        <div class="hero-fact-val">5.817</div>
-        <div class="hero-fact-lbl">Penduduk (LKjIP 2024)</div>
-      </div>
-      <div class="hero-fact">
-        <div class="hero-fact-val">3 RW · 34 RT</div>
-        <div class="hero-fact-lbl">Wilayah Administrasi</div>
-      </div>
-      <div class="hero-fact">
-        <div class="hero-fact-val">{{ .ActiveCount }} Layanan</div>
-        <div class="hero-fact-lbl">Prioritas utama: SKU</div>
-      </div>
-      <div class="hero-fact">
-        <div class="hero-fact-val">6 Tahap</div>
-        <div class="hero-fact-lbl">Status transparan</div>
-      </div>
+<section class="home-intro" aria-labelledby="homeHeading">
+  <div class="home-intro-copy">
+    <p class="eyebrow">Desa Simpur <span aria-hidden="true">·</span> Belik, Pemalang</p>
+    <h1 id="homeHeading">Layanan Surat<br /> <span>Desa Simpur</span></h1>
+    <p class="home-intro-text">Cek syarat sebelum ke Balai Desa, atau ajukan surat dari rumah dan pantau statusnya di sini.</p>
+    <div class="row-gap">
+      <a class="btn btn-primary btn-lg" href="#layanan">Lihat Jenis Surat <span aria-hidden="true">↓</span></a>
+      {{ if and .User .User.IsResident }}
+        <a class="btn btn-outline btn-lg" href="/riwayat">Riwayat Saya</a>
+      {{ end }}
     </div>
   </div>
+
+  <section class="home-track" aria-labelledby="homeTrackHeading">
+    <h2 id="homeTrackHeading">Lacak Status Surat</h2>
+    <p id="homeTicketHint">Gunakan nomor yang Anda terima setelah mengirim pengajuan.</p>
+    <form method="get" action="/lacak">
+      <label for="homeTicket">Nomor pengajuan</label>
+      <div class="home-track-controls">
+        <input type="text" id="homeTicket" name="nomor" placeholder="Contoh: SM-2026-002" required spellcheck="false" aria-describedby="homeTicketHint" />
+        <button type="submit" class="btn btn-white">Lacak <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </section>
 </section>
 
-<div class="steps-strip" aria-label="Alur Singkat Pelayanan">
-  <div class="step-chip">
-    <div class="step-num">1</div>
-    <div>
-      <h3>Cek Persyaratan</h3>
-      <p>Lihat detail syarat setiap jenis surat tanpa perlu masuk akun.</p>
+<div class="home-sections">
+  <section id="layanan" aria-labelledby="serviceHeading">
+    <div class="home-section-head">
+      <h2 id="serviceHeading">Layanan dan Persyaratan</h2>
+      <span>{{ .ActiveCount }} layanan aktif</span>
     </div>
-  </div>
-  <div class="step-chip">
-    <div class="step-num">2</div>
-    <div>
-      <h3>Ajukan Daring</h3>
-      <p>Masuk akun warga, isi formulir, dan unggah dokumen PDF/JPG/PNG.</p>
-    </div>
-  </div>
-  <div class="step-chip">
-    <div class="step-num">3</div>
-    <div>
-      <h3>Verifikasi Desa</h3>
-      <p>Perangkat desa memeriksa berkas, memberi catatan, atau memproses surat.</p>
-    </div>
-  </div>
-  <div class="step-chip">
-    <div class="step-num">4</div>
-    <div>
-      <h3>Pantau &amp; Ambil</h3>
-      <p>Pantau progres hingga surat disahkan dan siap diambil di Balai Desa.</p>
-    </div>
-  </div>
-</div>
-
-<div class="page-head">
-  <div>
-    <div class="eyebrow">Layar 01 · Katalog Layanan Surat</div>
-    <h1>Daftar Jenis Layanan &amp; Persyaratan</h1>
-    <p>Surat Keterangan Usaha (SKU) diprioritaskan berdasarkan hasil wawancara perangkat Desa Simpur. Layanan lainnya merupakan layanan tambahan yang dapat dikonfigurasi oleh perangkat desa.</p>
-  </div>
-</div>
-
-<div class="services-grid">
-  {{ range .LetterTypes }}
-  <article class="service-card {{ if eq .Priority "P0" }}is-priority{{ end }} {{ if not .IsActive }}is-inactive{{ end }}">
-    <div class="service-top">
-      <div>
-        <div class="service-code">{{ .Code }}</div>
-        <h2 class="service-title">{{ .Name }}</h2>
-      </div>
-      {{ if not .IsActive }}
-        <span class="tag tag-off">Nonaktif</span>
-      {{ else if eq .Priority "P0" }}
-        <span class="tag tag-p0">{{ .PriorityLabel }}</span>
+    <div class="service-list">
+      {{ range .LetterTypes }}
+      <article class="service-row">
+        <div class="service-ident">
+          <span class="service-code">{{ .Code }}</span>
+          {{ if not .IsActive }}<span class="tag tag-off">Tidak aktif</span>{{ end }}
+        </div>
+        <div class="service-info">
+          <h3 class="service-title">{{ .Name }}</h3>
+          <p class="service-desc">{{ applicationCopy .Description }}</p>
+        </div>
+        <div class="service-actions">
+          <a class="btn btn-outline" href="/layanan/{{ .Code }}" aria-label="Lihat syarat {{ .Code }}">Lihat Syarat <span aria-hidden="true">→</span></a>
+          {{ if and $.User $.User.IsOfficer }}
+            <a class="service-apply" href="/admin/layanan">Kelola layanan</a>
+          {{ else if .IsActive }}
+            <a class="service-apply" href="/pengajuan/{{ .Code }}" aria-label="Ajukan {{ .Code }}">Ajukan surat</a>
+          {{ end }}
+        </div>
+      </article>
       {{ else }}
-        <span class="tag tag-p1">{{ .PriorityLabel }}</span>
+      <p class="empty-state">Belum ada layanan surat yang tercantum.</p>
       {{ end }}
     </div>
-    <p class="service-desc">{{ .Description }}</p>
-    <div class="muted text-xs">
-      {{ len .Requirements }} persyaratan · {{ len .AttachmentSlots }} dokumen unggah (maks. {{ $.MaxUploadMB }} MB/file)
-    </div>
-    <div class="service-actions">
-      <a class="btn btn-outline" href="/layanan/{{ .Code }}">Lihat Persyaratan</a>
-      {{ if and $.User $.User.IsOfficer }}
-        <a class="btn btn-ghost" href="/admin/layanan">Kelola di Dasbor</a>
-      {{ else if .IsActive }}
-        <a class="btn btn-primary" href="/pengajuan/{{ .Code }}">Ajukan Surat</a>
-      {{ else }}
-        <button type="button" class="btn btn-ghost" disabled>Sementara Tutup</button>
-      {{ end }}
-    </div>
-  </article>
-  {{ end }}
-</div>
+  </section>
 
-<div class="alert alert-success mb-0">
-  <strong>Layanan Tatap Muka Tetap Tersedia:</strong> Simpur Melayani tidak menggantikan kewenangan Pemerintah Desa Simpur. Pengesahan dan penandatanganan surat resmi tetap dilakukan oleh Kepala Desa atau pihak yang berwenang mewakilinya. Warga tanpa akses internet tetap dapat dilayani langsung di Balai Desa.
+  <aside class="home-guide" aria-labelledby="homeGuideHeading">
+    <h2 id="homeGuideHeading">Cara Mengajukan Surat</h2>
+    <ol class="guide-steps">
+      <li><strong>Cek syarat surat</strong><p>Pilih jenis surat dan siapkan berkas yang diminta. Anda tidak perlu masuk untuk melihat syarat.</p></li>
+      <li><strong>Kirim pengajuan</strong><p>Masuk sebagai warga, isi formulir, lalu unggah berkas.</p></li>
+      <li><strong>Pantau statusnya</strong><p>Jika ada berkas yang perlu diperbaiki, buka catatan dari perangkat desa di riwayat pengajuan.</p></li>
+      <li><strong>Ambil surat di Balai Desa</strong><p>Datang jika status pengajuan sudah “Siap Diambil”.</p></li>
+    </ol>
+    <p class="home-in-person"><strong>Perlu mengurus langsung?</strong> Pelayanan di Balai Desa tetap tersedia. Surat resmi disahkan oleh Kepala Desa atau pihak yang berwenang.</p>
+  </aside>
 </div>
 {{ end }}

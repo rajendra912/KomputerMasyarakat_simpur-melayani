@@ -28,14 +28,15 @@ type Server struct {
 
 // BaseView adalah data umum yang selalu tersedia di layout.html.
 type BaseView struct {
-	Title       string
-	ActiveNav   string
-	User        *domain.User
-	CSRFToken   string
-	DemoMode    bool
-	Flash       *FlashMessage
-	CurrentYear int
-	MaxUploadMB int64
+	Title             string
+	ActiveNav         string
+	IsApplicationPage bool
+	User              *domain.User
+	CSRFToken         string
+	DemoMode          bool
+	Flash             *FlashMessage
+	CurrentYear       int
+	MaxUploadMB       int64
 }
 
 var wibTZ = time.FixedZone("WIB", 7*3600)
@@ -73,6 +74,7 @@ func NewServer(cfg config.Config, authSvc *service.AuthService, appSvc *service.
 
 	// Publik (tanpa login — FR-05 & pelacakan tiket UU PDP)
 	mux.HandleFunc("GET /{$}", s.handleHome)
+	mux.HandleFunc("GET /tentang", s.handleAbout)
 	mux.HandleFunc("GET /layanan/{code}", s.handleServiceDetail)
 	mux.HandleFunc("GET /lacak", s.handlePublicTrack)
 
@@ -129,14 +131,15 @@ func (s *Server) Handler() http.Handler {
 
 func (s *Server) newBaseView(w http.ResponseWriter, r *http.Request, title, activeNav string) BaseView {
 	return BaseView{
-		Title:       title,
-		ActiveNav:   activeNav,
-		User:        currentUser(r),
-		CSRFToken:   currentCSRF(r),
-		DemoMode:    s.cfg.DemoMode,
-		Flash:       s.popFlash(w, r),
-		CurrentYear: time.Now().In(wibTZ).Year(),
-		MaxUploadMB: s.cfg.MaxUploadBytes / (1024 * 1024),
+		Title:             title,
+		ActiveNav:         activeNav,
+		IsApplicationPage: r.URL.Path == "/pengajuan" || strings.HasPrefix(r.URL.Path, "/pengajuan/"),
+		User:              currentUser(r),
+		CSRFToken:         currentCSRF(r),
+		DemoMode:          s.cfg.DemoMode,
+		Flash:             s.popFlash(w, r),
+		CurrentYear:       time.Now().In(wibTZ).Year(),
+		MaxUploadMB:       s.cfg.MaxUploadBytes / (1024 * 1024),
 	}
 }
 
@@ -174,12 +177,22 @@ func (s *Server) renderError(w http.ResponseWriter, r *http.Request, statusCode 
 	s.render(w, statusCode, "error.html", data)
 }
 
+// applicationCopy removes the demo qualifier from text shown in the form.
+var applicationCopy = strings.NewReplacer(
+	" (data simulasi)", "",
+	" (simulasi)", "",
+	" (Simulasi)", "",
+	" simulasi", "",
+	" Simulasi", "",
+)
+
 func parseTemplates() (map[string]*template.Template, error) {
 	funcMap := template.FuncMap{
-		"statusClass": domain.StatusCSSClass,
-		"statusDesc":  domain.StatusDescription,
-		"stepper":     domain.BuildStepper,
-		"allStatuses": func() []string { return domain.AllStatuses },
+		"statusClass":     domain.StatusCSSClass,
+		"statusDesc":      domain.StatusDescription,
+		"stepper":         domain.BuildStepper,
+		"applicationCopy": applicationCopy.Replace,
+		"allStatuses":     func() []string { return domain.AllStatuses },
 		"fmtDateTime": func(t time.Time) string {
 			if t.IsZero() {
 				return "—"
@@ -243,6 +256,7 @@ func parseTemplates() (map[string]*template.Template, error) {
 
 	pages := []string{
 		"home.html",
+		"about.html",
 		"service_detail.html",
 		"login.html",
 		"register.html",

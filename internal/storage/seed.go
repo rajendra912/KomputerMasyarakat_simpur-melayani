@@ -386,7 +386,7 @@ func defaultLetterTypes() []domain.LetterType {
 			Name:          "Surat Keterangan Usaha",
 			Priority:      "P0",
 			PriorityLabel: "P0 – Prioritas Utama",
-			Description:   "Layanan pengajuan surat keterangan yang berkaitan dengan kegiatan usaha masyarakat di Desa Simpur. Diprioritaskan berdasarkan hasil wawancara perangkat desa.",
+			Description:   "Gunakan surat ini jika Anda menjalankan usaha di Desa Simpur dan perlu menerangkan kegiatan usaha tersebut untuk keperluan administrasi. Pada formulir, isi nama, jenis, dan lokasi usaha.",
 			Usage:         "Administrasi usaha mikro/kecil, pengajuan dukungan permodalan/perbankan, atau kelengkapan dokumen kemitraan usaha.",
 			Instructions:  "Lengkapi data usaha simulasi (nama, jenis, dan lokasi usaha) serta unggah dokumen identitas dan pendukung kependudukan simulasi (PDF/JPG/PNG, maks. 5 MB). Pengesahan surat fisik tetap dilakukan oleh Kepala Desa atau pihak yang mewakilinya.",
 			Requirements: []string{
@@ -415,7 +415,7 @@ func defaultLetterTypes() []domain.LetterType {
 			Name:          "Surat Keterangan Tidak Mampu",
 			Priority:      "P1",
 			PriorityLabel: "P1 – Layanan Tambahan",
-			Description:   "Usulan layanan tambahan (simulasi) untuk pengajuan surat keterangan kondisi ekonomi warga sesuai ketentuan pemerintah desa.",
+			Description:   "Gunakan surat ini untuk menerangkan kondisi ekonomi keluarga saat mengurus bantuan atau layanan yang meminta SKTM. Pada formulir, isi jumlah tanggungan dan pilih kategori penghasilan bulanan.",
 			Usage:         "Keperluan administrasi bantuan pendidikan, beasiswa, layanan kesehatan, atau program sosial sesuai ketentuan berlaku.",
 			Instructions:  "Isi data simulasi kondisi keluarga, uraikan tujuan penggunaan surat dengan jelas, dan unggah dokumen contoh PDF/JPG/PNG (jangan mengunggah dokumen pribadi asli pada tahap uji).",
 			Requirements: []string{
@@ -444,7 +444,7 @@ func defaultLetterTypes() []domain.LetterType {
 			Name:          "Surat Keterangan Domisili",
 			Priority:      "P1",
 			PriorityLabel: "P1 – Layanan Tambahan",
-			Description:   "Usulan layanan tambahan (simulasi) untuk pengajuan surat keterangan tempat tinggal tetap maupun sementara di wilayah Desa Simpur.",
+			Description:   "Gunakan surat ini untuk menerangkan tempat tinggal Anda di Desa Simpur, baik menetap maupun sementara. Pada formulir, cantumkan wilayah RW dan lama tinggal.",
 			Usage:         "Kelengkapan administrasi lamaran pekerjaan, pendaftaran sekolah, pembukaan rekening, atau keperluan lembaga lain.",
 			Instructions:  "Lengkapi status tinggal dan keterangan wilayah RW simulasi (hindari menuliskan alamat rumah pribadi asli pada lingkungan uji).",
 			Requirements: []string{
@@ -472,7 +472,7 @@ func defaultLetterTypes() []domain.LetterType {
 			Name:          "Surat Pengantar Nikah",
 			Priority:      "P1",
 			PriorityLabel: "P1 – Layanan Tambahan",
-			Description:   "Usulan layanan tambahan (simulasi) untuk pengajuan berkas pengantar administrasi pernikahan sebelum dilanjutkan ke KUA Kecamatan Belik.",
+			Description:   "Gunakan surat ini untuk melengkapi berkas sebelum mendaftarkan pernikahan di KUA. Pada formulir, cantumkan nama calon pasangan, status perkawinan sebelumnya, dan KUA tujuan.",
 			Usage:         "Persyaratan awal pengurusan pencatatan pernikahan di KUA Kecamatan Belik maupun instansi terkait.",
 			Instructions:  "Masukkan nama simulasi pemohon dan calon pasangan, serta unggah berkas pengantar simulasi untuk diperiksa perangkat desa.",
 			Requirements: []string{

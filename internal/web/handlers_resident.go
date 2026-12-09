@@ -46,8 +46,12 @@ func (s *Server) handleNewApplicationPage(w http.ResponseWriter, r *http.Request
 	}
 
 	activeTypes, _ := s.appSvc.ListLetterTypes(r.Context(), true)
+	applicantName := user.FullName
+	if user.IsDemo {
+		applicantName = applicationCopy.Replace(applicantName)
+	}
 	values := map[string]string{
-		"applicant_name": user.FullName,
+		"applicant_name": applicantName,
 	}
 
 	s.render(w, http.StatusOK, "application_form.html", applicationFormView{
@@ -103,7 +107,7 @@ func (s *Server) handleNewApplicationSubmit(w http.ResponseWriter, r *http.Reque
 				Values:            rawFields,
 				Purpose:           purpose,
 				FieldErrors:       fieldErrs,
-				ErrorMsg:          "Pengajuan ditolak (BR-02): lengkapi seluruh kolom wajib dan unggah dokumen PDF/JPG/PNG yang valid.",
+				ErrorMsg:          "Lengkapi semua kolom wajib dan unggah berkas PDF, JPG, atau PNG yang valid.",
 				MaxUploadBytes:    s.cfg.MaxUploadBytes,
 			})
 			return
@@ -124,7 +128,7 @@ func (s *Server) handleEditApplicationPage(w http.ResponseWriter, r *http.Reques
 	detail, err := s.appSvc.GetApplicationDetail(r.Context(), user, appID)
 	if err != nil {
 		if errors.Is(err, domain.ErrForbidden) {
-			s.renderError(w, r, http.StatusForbidden, "Akses Ditolak", "Anda hanya dapat memperbaiki pengajuan milik akun Anda sendiri (BR-04).")
+			s.renderError(w, r, http.StatusForbidden, "Akses Ditolak", "Anda hanya dapat memperbaiki pengajuan milik akun Anda.")
 			return
 		}
 		s.renderError(w, r, http.StatusNotFound, "Pengajuan Tidak Ditemukan", "Data permohonan tidak tersedia.")
@@ -132,7 +136,7 @@ func (s *Server) handleEditApplicationPage(w http.ResponseWriter, r *http.Reques
 	}
 
 	if detail.Application.Status != domain.StatusPerluPerbaikan {
-		s.setFlash(w, "warning", fmt.Sprintf("Pengajuan %s berstatus %s dan hanya dapat diedit saat Perlu Perbaikan (BR-05).", detail.Application.ApplicationNumber, detail.Application.Status))
+		s.setFlash(w, "warning", fmt.Sprintf("Pengajuan %s berstatus %s dan hanya dapat diedit saat berstatus Perlu Perbaikan.", detail.Application.ApplicationNumber, detail.Application.Status))
 		http.Redirect(w, r, "/riwayat/"+detail.Application.ID, http.StatusSeeOther)
 		return
 	}
@@ -252,7 +256,7 @@ func (s *Server) handleResidentDetail(w http.ResponseWriter, r *http.Request) {
 	detail, err := s.appSvc.GetApplicationDetail(r.Context(), user, appID)
 	if err != nil {
 		if errors.Is(err, domain.ErrForbidden) {
-			s.renderError(w, r, http.StatusForbidden, "Akses Ditolak", "Pengajuan tersebut bukan milik akun Anda (BR-04 / AC-14).")
+			s.renderError(w, r, http.StatusForbidden, "Akses Ditolak", "Anda hanya dapat membuka pengajuan milik akun Anda.")
 			return
 		}
 		if errors.Is(err, domain.ErrNotFound) {
@@ -284,7 +288,7 @@ func (s *Server) handleDownloadAttachment(w http.ResponseWriter, r *http.Request
 			s.renderError(w, r, http.StatusForbidden, "Akses Dokumen Ditolak", "Anda tidak memiliki izin mengunduh dokumen ini.")
 			return
 		}
-		s.renderError(w, r, http.StatusNotFound, "Dokumen Tidak Ditemukan", "Berkas lampiran tidak ditemukan di penyimpanan privat.")
+		s.renderError(w, r, http.StatusNotFound, "Dokumen Tidak Ditemukan", "Berkas lampiran tidak ditemukan.")
 		return
 	}
 

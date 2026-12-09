@@ -215,7 +215,7 @@ func (s *AppService) ResubmitApplication(
 		return nil, nil, domain.ErrForbidden
 	}
 	if existing.Status != domain.StatusPerluPerbaikan {
-		return nil, nil, fmt.Errorf("%w: pengajuan hanya dapat diperbaiki ketika berstatus Perlu Perbaikan (BR-05)", domain.ErrInvalidTransition)
+		return nil, nil, fmt.Errorf("%w: pengajuan hanya dapat diperbaiki ketika berstatus Perlu Perbaikan", domain.ErrInvalidTransition)
 	}
 
 	lt, err := s.repo.GetLetterTypeByID(ctx, existing.LetterTypeID)

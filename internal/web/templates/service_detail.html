@@ -1,73 +1,54 @@
 {{ define "content" }}
+<a class="back-link" href="/#layanan"><span aria-hidden="true">←</span> Semua jenis surat</a>
 <div class="page-head">
   <div>
-    <div class="eyebrow">Informasi Layanan · Kode {{ .LetterType.Code }}</div>
+    <p class="eyebrow">{{ .LetterType.Code }}</p>
     <h1>{{ .LetterType.Name }}</h1>
-    <p>Informasi persyaratan dapat dilihat secara terbuka tanpa login (FR-05).</p>
   </div>
-  <a class="btn btn-ghost" href="/">← Kembali ke Beranda</a>
 </div>
 
-<div class="card stack-md">
-  <div class="row-gap">
-    <span class="tag {{ if eq .LetterType.Priority "P0" }}tag-p0{{ else }}tag-p1{{ end }}">{{ .LetterType.PriorityLabel }}</span>
-    {{ if .LetterType.IsActive }}
-      <span class="tag tag-p0">Layanan Tersedia</span>
-    {{ else }}
-      <span class="tag tag-off">Sementara Nonaktif</span>
-    {{ end }}
-    <span class="muted text-xs">Diperbarui: {{ fmtDateTime .LetterType.UpdatedAt }}</span>
-  </div>
-
+<div class="form-layout">
+  <div class="card stack-md service-detail">
+  <p>{{ applicationCopy .LetterType.Description }}</p>
   <div>
-    <div class="kv-label">Deskripsi Layanan</div>
-    <p class="kv-val">{{ .LetterType.Description }}</p>
-  </div>
-
-  <div>
-    <div class="kv-label">Kegunaan Surat</div>
-    <p class="kv-val">{{ .LetterType.Usage }}</p>
-  </div>
-
-  <div>
-    <div class="kv-label">Daftar Persyaratan</div>
+    <h2>Daftar Persyaratan</h2>
     <ul class="req-list mt-1">
       {{ range .LetterType.Requirements }}
-        <li>{{ . }}</li>
+        <li>{{ applicationCopy . }}</li>
       {{ end }}
     </ul>
   </div>
 
   <div>
-    <div class="kv-label">Berkas Unggahan pada Formulir Daring</div>
+    <h2>Berkas yang Perlu Diunggah</h2>
     <ul class="req-list mt-1">
       {{ range .LetterType.AttachmentSlots }}
-        <li>{{ .RequirementName }} — <strong>{{ if .Required }}Wajib{{ else }}Opsional{{ end }}</strong> (PDF, JPG, atau PNG, maks. {{ $.MaxUploadMB }} MB)</li>
+        <li>{{ applicationCopy .RequirementName }} — <strong>{{ if .Required }}Wajib{{ else }}Opsional{{ end }}</strong> (PDF, JPG, atau PNG, maks. {{ $.MaxUploadMB }} MB)</li>
       {{ end }}
     </ul>
   </div>
 
   <div>
-    <div class="kv-label">Petunjuk Pengajuan</div>
-    <p class="kv-val muted">{{ .LetterType.Instructions }}</p>
+    <h2>Kegunaan Surat</h2>
+    <p>{{ applicationCopy .LetterType.Usage }}</p>
   </div>
-
-  {{ if .DemoMode }}
-  <div class="alert alert-warning mb-0">
-    <strong>Catatan Simulasi:</strong> Daftar persyaratan di atas merupakan contoh untuk pengujian sistem dan bukan persyaratan resmi Pemerintah Desa Simpur sebelum divalidasi perangkat desa.
   </div>
-  {{ end }}
-
-  <div class="divider"></div>
-  <div class="row-between">
-    <a class="btn btn-ghost" href="/">Kembali</a>
+  <aside class="card stack-md service-next">
+    <div>
+      <h2>Pengajuan Surat</h2>
+      {{ if .LetterType.IsActive }}
+        <span class="tag tag-p0 mt-1">Layanan tersedia</span>
+      {{ else }}
+        <span class="tag tag-off mt-1">Sementara tidak aktif</span>
+      {{ end }}
+    </div>
+    <p>{{ applicationCopy .LetterType.Instructions }}</p>
     {{ if and .User .User.IsOfficer }}
       <a class="btn btn-primary" href="/admin/layanan">Ubah Persyaratan</a>
     {{ else if .LetterType.IsActive }}
-      <a class="btn btn-primary btn-lg" href="/pengajuan/{{ .LetterType.Code }}">Ajukan {{ .LetterType.Code }} Sekarang →</a>
-    {{ else }}
-      <button type="button" class="btn btn-ghost" disabled>Layanan Tidak Aktif</button>
+      <a class="btn btn-primary btn-lg" href="/pengajuan/{{ .LetterType.Code }}">Ajukan {{ .LetterType.Code }}</a>
     {{ end }}
-  </div>
+    <p class="muted text-xs">Diperbarui: {{ fmtDateTime .LetterType.UpdatedAt }}</p>
+  </aside>
 </div>
 {{ end }}

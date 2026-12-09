@@ -139,6 +139,61 @@ func loginAs(t *testing.T, c *http.Client, baseURL, email, password string) {
 	}
 }
 
+func TestPublicAboutPage(t *testing.T) {
+	ts, _ := setupTestServer(t)
+	guest := newClient(t, ts)
+
+	code, body, _ := getBody(t, guest, ts.URL+"/tentang")
+	if code != http.StatusOK || !strings.Contains(body, "<h1>Tentang Desa Simpur</h1>") || !strings.Contains(body, "5.817 jiwa") {
+		t.Fatalf("profil desa tidak tersedia di /tentang (status %d)", code)
+	}
+	for _, want := range []string{"8,3 km", "Kecamatan Belik Dalam Angka 2022", "Tentang Simpur Melayani", "warga bisa melihat contoh syarat tanpa login", `href="/#layanan"`, `href="/lacak"`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("halaman /tentang belum memuat %q", want)
+		}
+	}
+	for _, want := range []string{"Gunung Slamet", "Curug Barong", "Kuda Lumping Jampang Manggung", "nanas dan padi"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("profil Desa Simpur belum memuat %q", want)
+		}
+	}
+	if strings.Contains(strings.ToLower(body), "prototipe") {
+		t.Error("halaman /tentang masih memuat kata prototipe")
+	}
+
+	code, body, _ = getBody(t, guest, ts.URL+"/")
+	if code != http.StatusOK || !strings.Contains(body, `href="/tentang"`) || strings.Contains(body, "5.817 jiwa") {
+		t.Fatalf("beranda seharusnya menautkan profil tanpa menyalin isinya (status %d)", code)
+	}
+}
+
+func TestPublicServicePagesUseExampleCopy(t *testing.T) {
+	ts, _ := setupTestServer(t)
+	guest := newClient(t, ts)
+	for _, path := range []string{"/", "/layanan/SKU", "/layanan/SKD", "/layanan/SKTM", "/layanan/SPN"} {
+		t.Run(path, func(t *testing.T) {
+			code, body, _ := getBody(t, guest, ts.URL+path)
+			if code != http.StatusOK {
+				t.Fatalf("status %d", code)
+			}
+			if strings.Contains(strings.ToLower(body), "simulasi") {
+				t.Error("masih memuat kata simulasi")
+			}
+			for _, want := range []string{"Mode Uji", "Gunakan data dan berkas contoh."} {
+				if !strings.Contains(body, want) {
+					t.Errorf("halaman belum memuat %q", want)
+				}
+			}
+			if path != "/" && !strings.Contains(body, "Daftar Persyaratan") {
+				t.Error("detail layanan belum memuat daftar persyaratan")
+			}
+			if strings.Contains(body, "Contoh persyaratan.") || strings.Contains(body, "Konfirmasikan syarat resmi ke perangkat desa.") {
+				t.Error("detail layanan masih memuat pemberitahuan persyaratan lama")
+			}
+		})
+	}
+}
+
 func TestEndToEndAcceptanceAndSecurity(t *testing.T) {
 	ts, _ := setupTestServer(t)
 	guest := newClient(t, ts)
@@ -329,7 +384,7 @@ func TestEndToEndAcceptanceAndSecurity(t *testing.T) {
 	postStatus("Selesai", "", "")
 
 	_, finalHTML, _ := getBody(t, admin, ts.URL+"/admin/pengajuan/"+newAppID)
-	if !strings.Contains(finalHTML, "Status Akhir — Read-Only") {
+	if !strings.Contains(finalHTML, "Pengajuan berstatus Selesai tidak dapat diubah lagi.") {
 		t.Fatalf("AC-11/AC-18 gagal: status akhir read-only tidak tampil")
 	}
 
